@@ -14,9 +14,7 @@ use stackable_operator::{
         },
         apimachinery::pkg::apis::meta::v1::LabelSelector,
     },
-    product_logging::framework::{
-        create_vector_shutdown_file_command, remove_vector_shutdown_file_command,
-    },
+    product_logging::framework::manage_vector_shutdown_file_command,
     utils::COMMON_BASH_TRAP_FUNCTIONS,
     v2::{
         builder::pod::container::EnvVarSet, product_logging::framework::STACKABLE_LOG_DIR,
@@ -123,7 +121,7 @@ pub fn build_rolegroup_deployment(
             cp {STACKABLE_CONFIG_DIR}/* {PYTHONPATH}
             cp {STACKABLE_LOG_CONFIG_DIR}/{log_config_file} {PYTHONPATH}
 
-            {remove_vector_shutdown_file_command}
+            {manage_vector_shutdown_file_command}
             prepare_signal_handlers
             mkdir --parents \"${file_log_directory}\" || true
             containerdebug --output={STACKABLE_LOG_DIR}/containerdebug-state.json --loop &
@@ -131,14 +129,11 @@ pub fn build_rolegroup_deployment(
             {celery_command} &
 
             wait_for_termination $!
-            {create_vector_shutdown_file_command}
         ",
             log_config_file = ConfigFileName::LogConfig,
             file_log_directory = super::FILE_LOG_DIRECTORY.as_ref(),
-            remove_vector_shutdown_file_command =
-                remove_vector_shutdown_file_command(STACKABLE_LOG_DIR),
-            create_vector_shutdown_file_command =
-                create_vector_shutdown_file_command(STACKABLE_LOG_DIR),
+            manage_vector_shutdown_file_command =
+                manage_vector_shutdown_file_command(STACKABLE_LOG_DIR),
         }])
         .liveness_probe(liveness_probe)
         .resources(merged_config.resources.clone().into());
