@@ -2,11 +2,6 @@
 
 ## [Unreleased]
 
-### Removed
-
-- Remove the migration of random Secrets that SDP 26.3 and earlier created as immutable. It was
-  only needed when upgrading from SDP 26.3 or earlier to 26.7 ([#820]).
-
 ### Fixed
 
 - The Superset and Celery worker containers now exit with the exit status of their process instead
@@ -16,6 +11,11 @@
   at a byte inside a multi-byte character, which put the operator into `CrashLoopBackOff` and
   stopped the reconciliation of every Superset cluster until the object was deleted. The object
   is now rejected with a reconciliation error ([#820]).
+
+### Removed
+
+- Remove the migration of random Secrets that SDP 26.3 and earlier created as immutable. It was
+  only needed when upgrading from SDP 26.3 or earlier to 26.7 ([#820]).
 
 [#820]: https://github.com/stackabletech/superset-operator/pull/820
 
