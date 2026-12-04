@@ -11,7 +11,7 @@ spec:
   nodes:
     config:
       containerdebug:
-        enabled: false
+        enabled: true
       logging:
         enableVectorAgent: true
 ----
