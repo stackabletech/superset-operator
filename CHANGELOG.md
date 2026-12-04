@@ -10,9 +10,9 @@
 
 - Fresh clusters created with `clusterOperation.reconciliationPaused` set to `true` no longer put
   the operator into an endless reconciliation loop ([#820]).
-- The Superset and Celery worker containers now report the exit status of their process. Previously
-  the status was discarded and the containers always exited `0`, so a crashed Superset was reported
-  to Kubernetes as a clean exit ([#820]).
+- The Superset, Celery worker and metrics containers now report the exit status of their process.
+  Previously the status was discarded and the containers always exited `0`, so a crashed Superset
+  was reported to Kubernetes as a clean exit ([#820]).
 - A `SupersetCluster` with a non-ASCII `spec.image.productVersion` or custom image tag no longer
   crashes the operator. Resolving the product image panicked when it truncated the version label
   at a byte inside a multi-byte character, which put the operator into `CrashLoopBackOff` and
