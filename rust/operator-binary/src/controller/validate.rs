@@ -279,7 +279,7 @@ fn validate_role_groups(
 
 /// Merges and validates one role group into a [`SupersetRoleGroupConfig`].
 fn validate_role_group_config(
-    superset_role: &SupersetRole,
+    role_name: &RoleName,
     role_group_name: &RoleGroupName,
     role_group: &SupersetRoleGroupType,
     role: &SupersetRoleType,
@@ -303,7 +303,7 @@ fn validate_role_group_config(
         .containerdebug
         .validate()
         .with_context(|_| InvalidContainerdebugConfigSnafu {
-            role: (**superset_role).clone(),
+            role: role_name.clone(),
             role_group: role_group_name.clone(),
         })?;
 
