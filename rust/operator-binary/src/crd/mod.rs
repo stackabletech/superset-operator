@@ -60,6 +60,7 @@ fn default_listener_class() -> ListenerClassName {
 pub mod affinity;
 pub mod authentication;
 pub mod authorization;
+mod conversions;
 pub mod databases;
 pub mod druidconnection;
 
@@ -149,7 +150,9 @@ pub enum SupersetConfigOptions {
 }
 
 #[versioned(
-    version(name = "v1alpha1"),
+    // The From impls between v1alpha1 and v1alpha2 are hand-written in `conversions.rs`
+    version(name = "v1alpha1", skip(from)),
+    version(name = "v1alpha2"),
     crates(
         kube_core = "stackable_operator::kube::core",
         kube_client = "stackable_operator::kube::client",
@@ -178,7 +181,14 @@ pub mod versioned {
 
         /// Settings that affect all roles and role groups.
         /// The settings in the `clusterConfig` are cluster wide settings that do not need to be configurable at role or role group level.
-        pub cluster_config: v1alpha1::SupersetClusterConfig,
+        pub cluster_config: SupersetClusterConfig,
+
+        /// Cluster operations like pause reconciliation or cluster stop.
+        //
+        // It used to be located at `.spec.clusterConfig.clusterOperation` (as it was wrongly placed).
+        #[versioned(added(in = "v1alpha2"))]
+        #[serde(default)]
+        pub cluster_operation: ClusterOperation,
 
         // no doc - docs in the struct.
         #[serde(default)]
@@ -259,6 +269,9 @@ pub mod versioned {
         pub credentials_secret_name: String,
 
         /// Cluster operations like pause reconciliation or cluster stop.
+        ///
+        /// Moved to `.spec.clusterOperation` in v1alpha2.
+        #[versioned(removed(in = "v1alpha2"))]
         #[serde(default)]
         pub cluster_operation: ClusterOperation,
 
@@ -623,7 +636,7 @@ mod tests {
     use super::{
         BEAT_ROLE_NAME, ClusterName, DEFAULT_LISTENER_CLASS, INTERNAL_SECRET_SECRET_KEY,
         MAPBOX_API_KEY_ENV, MAPBOX_API_KEY_SECRET_KEY, NODE_ROLE_NAME, SECRET_KEY_ENV,
-        SUPERSET_CONTAINER_NAME, VECTOR_CONTAINER_NAME, WORKER_ROLE_NAME, v1alpha1,
+        SUPERSET_CONTAINER_NAME, VECTOR_CONTAINER_NAME, WORKER_ROLE_NAME, v1alpha1, v1alpha2,
     };
     use crate::crd::node_role_group_listener_name;
 
@@ -673,9 +686,10 @@ mod tests {
         );
     }
 
-    impl RoundtripTestData for v1alpha1::SupersetClusterSpec {
-        fn roundtrip_test_data() -> Vec<Self> {
-            stackable_operator::utils::yaml_from_str_singleton_map(indoc::indoc! {r#"
+    /// Roundtrip test data in the v1alpha2 layout. Versions with a different layout adapt it
+    /// before deserializing.
+    fn shared_roundtrip_test_data() -> Vec<serde_json::Value> {
+        stackable_operator::utils::yaml_from_str_singleton_map(indoc::indoc! {r#"
               - image:
                   productVersion: 1.2.3
                   pullPolicy: IfNotPresent
@@ -727,7 +741,38 @@ mod tests {
                         COMMON_VAR: group-value
                         GROUP_VAR: group-value
         "#})
-            .expect("Failed to parse SupersetClusterSpec YAML")
+        .expect("Failed to parse SupersetClusterSpec YAML")
+    }
+
+    impl RoundtripTestData for v1alpha1::SupersetClusterSpec {
+        fn roundtrip_test_data() -> Vec<Self> {
+            shared_roundtrip_test_data()
+                .into_iter()
+                .map(|mut spec| {
+                    // In v1alpha1 the clusterOperation is part of the clusterConfig
+                    let cluster_operation = spec
+                        .as_object_mut()
+                        .expect("SupersetClusterSpec must be an object")
+                        .remove("clusterOperation");
+                    if let Some(cluster_operation) = cluster_operation {
+                        spec["clusterConfig"]["clusterOperation"] = cluster_operation;
+                    }
+                    serde_json::from_value(spec)
+                        .expect("Failed to deserialize v1alpha1::SupersetClusterSpec")
+                })
+                .collect()
+        }
+    }
+
+    impl RoundtripTestData for v1alpha2::SupersetClusterSpec {
+        fn roundtrip_test_data() -> Vec<Self> {
+            shared_roundtrip_test_data()
+                .into_iter()
+                .map(|spec| {
+                    serde_json::from_value(spec)
+                        .expect("Failed to deserialize v1alpha2::SupersetClusterSpec")
+                })
+                .collect()
         }
     }
 }

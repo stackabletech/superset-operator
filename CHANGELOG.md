@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Add `SupersetCluster` version `v1alpha2`, in which `spec.clusterConfig.clusterOperation` moved to
+  `spec.clusterOperation`, matching all other operators. `v1alpha1` is still served and objects are
+  converted automatically by the conversion webhook, which requires the operator to maintain its CRDs
+  (the default) ([#XXX]).
+
+[#XXX]: https://github.com/stackabletech/superset-operator/pull/XXX
+
 ## [26.11.0] - 2026-11-20
 
 ## [26.11.0-rc1] - 2026-11-19
