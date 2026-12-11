@@ -6,7 +6,32 @@
 
 - Add the `config.containerdebug` field to roles and role groups ([#818]).
 
+### Changed
+
+- Bump `stackable-operator` to 0.124.0 ([#820]).
+- All containers the operator creates now set `allowPrivilegeEscalation: false` and drop all
+  capabilities, so product Pods meet the `restricted` Pod Security Standard ([#820]).
+
+### Fixed
+
+- Fresh clusters created with `clusterOperation.reconciliationPaused` set to `true` no longer put
+  the operator into an endless reconciliation loop ([#820]).
+- The Superset, Celery worker and metrics containers now report the exit status of their process.
+  Previously the status was discarded and the containers always exited `0`, so a crashed Superset
+  was reported to Kubernetes as a clean exit ([#820]).
+- A `SupersetCluster` with a non-ASCII `spec.image.productVersion` or custom image tag no longer
+  crashes the operator. Resolving the product image panicked when it truncated the version label
+  at a byte inside a multi-byte character, which put the operator into `CrashLoopBackOff` and
+  stopped the reconciliation of every Superset cluster until the object was deleted. The object
+  is now rejected with a reconciliation error ([#820]).
+
+### Removed
+
+- Remove the migration of random Secrets that SDP 26.3 and earlier created as immutable. It was
+  only needed when upgrading from SDP 26.3 or earlier to 26.7 ([#820]).
+
 [#818]: https://github.com/stackabletech/superset-operator/pull/818
+[#820]: https://github.com/stackabletech/superset-operator/pull/820
 
 ## [26.11.0] - 2026-11-20
 

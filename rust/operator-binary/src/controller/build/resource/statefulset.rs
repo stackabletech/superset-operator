@@ -19,9 +19,7 @@ use stackable_operator::{
         },
         apimachinery::pkg::apis::meta::v1::LabelSelector,
     },
-    product_logging::framework::{
-        create_vector_shutdown_file_command, remove_vector_shutdown_file_command,
-    },
+    product_logging::framework::manage_vector_shutdown_file_command,
     shared::time::Duration,
     utils::COMMON_BASH_TRAP_FUNCTIONS,
     v2::{
@@ -188,14 +186,12 @@ pub fn build_node_rolegroup_statefulset(
             set -x
             superset init
 
-            {remove_vector_shutdown_file_command}
+            {manage_vector_shutdown_file_command}
             prepare_signal_handlers
             mkdir --parents \"${file_log_directory}\" || true
             {containerdebug_command}
             gunicorn --bind 0.0.0.0:${{SUPERSET_PORT}} --worker-class gthread --threads 20 --timeout {webserver_timeout} --limit-request-line 0 --limit-request-field_size 0 'superset.app:create_app()' &
             wait_for_termination $!
-
-            {create_vector_shutdown_file_command}
         ",
             log_config_file = ConfigFileName::LogConfig,
             file_log_directory = super::FILE_LOG_DIRECTORY.as_ref(),
@@ -204,10 +200,8 @@ pub fn build_node_rolegroup_statefulset(
                 .background_command(STACKABLE_LOG_DIR)
                 .unwrap_or_default(),
             auth_commands = authentication_start_commands(&validated.cluster_config.authentication_config),
-            remove_vector_shutdown_file_command =
-                remove_vector_shutdown_file_command(STACKABLE_LOG_DIR),
-            create_vector_shutdown_file_command =
-                create_vector_shutdown_file_command(STACKABLE_LOG_DIR),
+            manage_vector_shutdown_file_command =
+                manage_vector_shutdown_file_command(STACKABLE_LOG_DIR),
         }])
         .resources(merged_config.resources.clone().into());
     // Only the `Node` role serves the Superset web UI, so the HTTP container port is added here
