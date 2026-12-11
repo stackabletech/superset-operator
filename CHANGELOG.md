@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- Add the `config.containerdebug` field to roles and role groups ([#818]).
+
 ### Changed
 
 - Bump `stackable-operator` to 0.124.0 ([#820]).
@@ -26,6 +30,7 @@
 - Remove the migration of random Secrets that SDP 26.3 and earlier created as immutable. It was
   only needed when upgrading from SDP 26.3 or earlier to 26.7 ([#820]).
 
+[#818]: https://github.com/stackabletech/superset-operator/pull/818
 [#820]: https://github.com/stackabletech/superset-operator/pull/820
 
 ## [26.11.0] - 2026-11-20
