@@ -150,7 +150,7 @@ mod tests {
                     "namespace": "default",
                     "ownerReferences": [
                         {
-                            "apiVersion": "superset.stackable.tech/v1alpha1",
+                            "apiVersion": "superset.stackable.tech/v1alpha2",
                             "controller": true,
                             "kind": "SupersetCluster",
                             "name": "simple-superset",

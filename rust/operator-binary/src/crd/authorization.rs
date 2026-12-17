@@ -5,7 +5,7 @@
 
 use stackable_operator::{client::Client, commons::opa::OpaApiVersion, shared::time::Duration};
 
-use crate::crd::v1alpha1;
+use crate::crd::v1alpha2;
 
 #[derive(Clone, Debug)]
 pub struct SupersetOpaConfigResolved {
@@ -17,8 +17,8 @@ pub struct SupersetOpaConfigResolved {
 impl SupersetOpaConfigResolved {
     pub async fn from_opa_config(
         client: &Client,
-        superset: &v1alpha1::SupersetCluster,
-        opa_config: &v1alpha1::SupersetOpaRoleMappingConfig,
+        superset: &v1alpha2::SupersetCluster,
+        opa_config: &v1alpha2::SupersetOpaRoleMappingConfig,
     ) -> Result<Self, stackable_operator::commons::opa::Error> {
         let opa_endpoint = opa_config
             .opa

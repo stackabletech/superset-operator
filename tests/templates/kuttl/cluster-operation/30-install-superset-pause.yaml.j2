@@ -5,15 +5,14 @@ metadata:
   name: pause-superset
 timeout: 300
 ---
-apiVersion: superset.stackable.tech/v1alpha1
+apiVersion: superset.stackable.tech/v1alpha2
 kind: SupersetCluster
 metadata:
   name: superset
 spec:
-  clusterConfig:
-    clusterOperation:
-      reconciliationPaused: true
-      stopped: false
+  clusterOperation:
+    reconciliationPaused: true
+    stopped: false
   nodes:
     roleGroups:
       default:

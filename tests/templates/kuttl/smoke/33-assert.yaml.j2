@@ -31,7 +31,7 @@ metadata:
     restarter.stackable.tech/enabled: "true"
     stackable.tech/vendor: Stackable
   ownerReferences:
-    - apiVersion: superset.stackable.tech/v1alpha1
+    - apiVersion: superset.stackable.tech/v1alpha2
       controller: true
       kind: SupersetCluster
       name: superset
@@ -134,7 +134,7 @@ metadata:
     app.kubernetes.io/role-group: default
     stackable.tech/vendor: Stackable
   ownerReferences:
-    - apiVersion: superset.stackable.tech/v1alpha1
+    - apiVersion: superset.stackable.tech/v1alpha2
       controller: true
       kind: SupersetCluster
       name: superset
@@ -171,7 +171,7 @@ metadata:
     prometheus.io/scrape: "true"
     stackable.tech/vendor: Stackable
   ownerReferences:
-    - apiVersion: superset.stackable.tech/v1alpha1
+    - apiVersion: superset.stackable.tech/v1alpha2
       controller: true
       kind: SupersetCluster
       name: superset
@@ -201,7 +201,7 @@ metadata:
     app.kubernetes.io/name: superset
     stackable.tech/vendor: Stackable
   ownerReferences:
-    - apiVersion: superset.stackable.tech/v1alpha1
+    - apiVersion: superset.stackable.tech/v1alpha2
       controller: true
       kind: SupersetCluster
       name: superset
@@ -219,7 +219,7 @@ kind: Secret
 metadata:
   name: superset-secret-key
   ownerReferences:
-    - apiVersion: superset.stackable.tech/v1alpha1
+    - apiVersion: superset.stackable.tech/v1alpha2
       controller: true
       kind: SupersetCluster
       name: superset
@@ -234,7 +234,7 @@ metadata:
     app.kubernetes.io/managed-by: superset.stackable.tech_supersetcluster
     app.kubernetes.io/name: superset
   ownerReferences:
-    - apiVersion: superset.stackable.tech/v1alpha1
+    - apiVersion: superset.stackable.tech/v1alpha2
       controller: true
       kind: SupersetCluster
       name: superset
@@ -265,7 +265,7 @@ metadata:
     app.kubernetes.io/managed-by: superset.stackable.tech_supersetcluster
     app.kubernetes.io/name: superset
   ownerReferences:
-    - apiVersion: superset.stackable.tech/v1alpha1
+    - apiVersion: superset.stackable.tech/v1alpha2
       controller: true
       kind: SupersetCluster
       name: superset

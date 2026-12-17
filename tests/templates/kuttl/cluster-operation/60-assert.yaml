@@ -15,7 +15,7 @@ kind: StatefulSet
 metadata:
   name: superset-node-default
   ownerReferences:
-    - apiVersion: superset.stackable.tech/v1alpha1
+    - apiVersion: superset.stackable.tech/v1alpha2
       controller: true
       kind: SupersetCluster
       name: superset
@@ -28,7 +28,7 @@ kind: ServiceAccount
 metadata:
   name: superset-serviceaccount
   ownerReferences:
-    - apiVersion: superset.stackable.tech/v1alpha1
+    - apiVersion: superset.stackable.tech/v1alpha2
       controller: true
       kind: SupersetCluster
       name: superset
@@ -38,7 +38,7 @@ kind: RoleBinding
 metadata:
   name: superset-rolebinding
   ownerReferences:
-    - apiVersion: superset.stackable.tech/v1alpha1
+    - apiVersion: superset.stackable.tech/v1alpha2
       controller: true
       kind: SupersetCluster
       name: superset
@@ -48,7 +48,7 @@ kind: PodDisruptionBudget
 metadata:
   name: superset-node
   ownerReferences:
-    - apiVersion: superset.stackable.tech/v1alpha1
+    - apiVersion: superset.stackable.tech/v1alpha2
       controller: true
       kind: SupersetCluster
       name: superset
@@ -58,7 +58,7 @@ kind: Listener
 metadata:
   name: superset-node
   ownerReferences:
-    - apiVersion: superset.stackable.tech/v1alpha1
+    - apiVersion: superset.stackable.tech/v1alpha2
       controller: true
       kind: SupersetCluster
       name: superset
@@ -68,7 +68,7 @@ kind: Service
 metadata:
   name: superset-node-default-headless
   ownerReferences:
-    - apiVersion: superset.stackable.tech/v1alpha1
+    - apiVersion: superset.stackable.tech/v1alpha2
       controller: true
       kind: SupersetCluster
       name: superset
@@ -78,7 +78,7 @@ kind: Service
 metadata:
   name: superset-node-default-metrics
   ownerReferences:
-    - apiVersion: superset.stackable.tech/v1alpha1
+    - apiVersion: superset.stackable.tech/v1alpha2
       controller: true
       kind: SupersetCluster
       name: superset
