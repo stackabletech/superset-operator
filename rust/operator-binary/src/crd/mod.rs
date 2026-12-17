@@ -46,7 +46,7 @@ use crate::crd::{
     databases::{
         CeleryBrokerConnection, CeleryResultsBackendConnection, MetadataDatabaseConnection,
     },
-    v1alpha1::SupersetRoleConfig,
+    v1alpha2::SupersetRoleConfig,
 };
 
 // Default listener class used by the rolegroup listener.
@@ -97,16 +97,16 @@ pub const METRICS_PORT: Port = Port(9102);
 const DEFAULT_NODE_GRACEFUL_SHUTDOWN_TIMEOUT: Duration = Duration::from_minutes_unchecked(2);
 
 pub type SupersetRoleType = Role<
-    v1alpha1::SupersetConfigFragment,
-    v1alpha1::SupersetConfigOverrides,
+    v1alpha2::SupersetConfigFragment,
+    v1alpha2::SupersetConfigOverrides,
     SupersetRoleConfig,
     GenericCommonConfig,
 >;
 
 pub type SupersetRoleGroupType = RoleGroup<
-    v1alpha1::SupersetConfigFragment,
+    v1alpha2::SupersetConfigFragment,
     GenericCommonConfig,
-    v1alpha1::SupersetConfigOverrides,
+    v1alpha2::SupersetConfigOverrides,
 >;
 
 #[derive(Display, EnumIter, EnumString)]
@@ -171,7 +171,7 @@ pub mod versioned {
         group = "superset.stackable.tech",
         plural = "supersetclusters",
         shortname = "superset",
-        status = "v1alpha1::SupersetClusterStatus",
+        status = "v1alpha2::SupersetClusterStatus",
         namespaced,
     ))]
     #[derive(Clone, CustomResource, Debug, Deserialize, JsonSchema, PartialEq, Serialize)]
@@ -242,7 +242,7 @@ pub mod versioned {
         /// they can be assigned to a user.
         /// Warning: Any user roles assigned with the Superset UI are discarded.
         #[serde(skip_serializing_if = "Option::is_none")]
-        pub authorization: Option<v1alpha1::SupersetAuthorization>,
+        pub authorization: Option<v1alpha2::SupersetAuthorization>,
 
         /// Configure the database where Superset stores all its internal metadata.
         pub metadata_database: MetadataDatabaseConnection,
@@ -318,10 +318,10 @@ pub mod versioned {
 
         /// CPU and memory limits for Superset pods
         #[fragment_attrs(serde(default))]
-        pub resources: Resources<v1alpha1::SupersetStorageConfig, NoRuntimeLimits>,
+        pub resources: Resources<v1alpha2::SupersetStorageConfig, NoRuntimeLimits>,
 
         #[fragment_attrs(serde(default))]
-        pub logging: Logging<v1alpha1::Container>,
+        pub logging: Logging<v1alpha2::Container>,
 
         #[fragment_attrs(serde(default))]
         pub affinity: StackableAffinity,
@@ -337,7 +337,7 @@ pub mod versioned {
     #[derive(Clone, Debug, Deserialize, Eq, JsonSchema, PartialEq, Serialize)]
     #[serde(rename_all = "camelCase")]
     pub struct SupersetAuthorization {
-        pub role_mapping_from_opa: v1alpha1::SupersetOpaRoleMappingConfig,
+        pub role_mapping_from_opa: v1alpha2::SupersetOpaRoleMappingConfig,
     }
 
     #[derive(Clone, Deserialize, Serialize, Eq, JsonSchema, Debug, PartialEq)]
@@ -397,9 +397,9 @@ pub mod versioned {
     }
 }
 
-impl Default for v1alpha1::SupersetRoleConfig {
+impl Default for v1alpha2::SupersetRoleConfig {
     fn default() -> Self {
-        v1alpha1::SupersetRoleConfig {
+        v1alpha2::SupersetRoleConfig {
             listener_class: default_listener_class(),
             common: Default::default(),
         }
@@ -462,16 +462,16 @@ pub fn node_role_group_listener_name(cluster_name: &ClusterName) -> ListenerName
 }
 
 // Typed container names. They must match the strum `Display` (kebab-case) of the
-// `v1alpha1::Container` variants, which is pinned by a unit test.
+// `v1alpha2::Container` variants, which is pinned by a unit test.
 constant!(SUPERSET_CONTAINER_NAME: ContainerName = "superset");
 constant!(VECTOR_CONTAINER_NAME: ContainerName = "vector");
 
-impl v1alpha1::Container {
+impl v1alpha2::Container {
     /// The typed container name of this variant.
     pub fn name(&self) -> &'static ContainerName {
         match self {
-            v1alpha1::Container::Superset => &SUPERSET_CONTAINER_NAME,
-            v1alpha1::Container::Vector => &VECTOR_CONTAINER_NAME,
+            v1alpha2::Container::Superset => &SUPERSET_CONTAINER_NAME,
+            v1alpha2::Container::Vector => &VECTOR_CONTAINER_NAME,
         }
     }
 }
@@ -523,14 +523,14 @@ impl FlaskAppConfigOptions for SupersetConfigOptions {
     }
 }
 
-impl v1alpha1::SupersetConfig {
+impl v1alpha2::SupersetConfig {
     pub(crate) fn default_config(
         cluster_name: &str,
         role: &SupersetRole,
         opa_config: Option<&OpaConfig>,
-    ) -> v1alpha1::SupersetConfigFragment {
+    ) -> v1alpha2::SupersetConfigFragment {
         match role {
-            SupersetRole::Node => v1alpha1::SupersetConfigFragment {
+            SupersetRole::Node => v1alpha2::SupersetConfigFragment {
                 resources: ResourcesFragment {
                     cpu: CpuLimitsFragment {
                         min: Some(Quantity("300m".to_owned())),
@@ -540,7 +540,7 @@ impl v1alpha1::SupersetConfig {
                         limit: Some(Quantity("2Gi".to_owned())),
                         runtime_limits: NoRuntimeLimitsFragment {},
                     },
-                    storage: v1alpha1::SupersetStorageConfigFragment {},
+                    storage: v1alpha2::SupersetStorageConfigFragment {},
                 },
                 logging: product_logging::spec::default_logging(),
                 affinity: affinity::get_affinity(cluster_name, role, opa_config),
@@ -549,7 +549,7 @@ impl v1alpha1::SupersetConfig {
                 row_limit: None,
                 webserver_timeout: None,
             },
-            SupersetRole::Worker => v1alpha1::SupersetConfigFragment {
+            SupersetRole::Worker => v1alpha2::SupersetConfigFragment {
                 resources: ResourcesFragment {
                     cpu: CpuLimitsFragment {
                         min: Some(Quantity("1000m".to_owned())),
@@ -559,7 +559,7 @@ impl v1alpha1::SupersetConfig {
                         limit: Some(Quantity("4Gi".to_owned())),
                         runtime_limits: NoRuntimeLimitsFragment {},
                     },
-                    storage: v1alpha1::SupersetStorageConfigFragment {},
+                    storage: v1alpha2::SupersetStorageConfigFragment {},
                 },
                 logging: product_logging::spec::default_logging(),
                 // Only the web server (node) is known to request the role mapping from OPA, so
@@ -570,7 +570,7 @@ impl v1alpha1::SupersetConfig {
                 row_limit: None,
                 webserver_timeout: None,
             },
-            SupersetRole::Beat => v1alpha1::SupersetConfigFragment {
+            SupersetRole::Beat => v1alpha2::SupersetConfigFragment {
                 resources: ResourcesFragment {
                     cpu: CpuLimitsFragment {
                         min: Some(Quantity("100m".to_owned())),
@@ -580,7 +580,7 @@ impl v1alpha1::SupersetConfig {
                         limit: Some(Quantity("1Gi".to_owned())),
                         runtime_limits: NoRuntimeLimitsFragment {},
                     },
-                    storage: v1alpha1::SupersetStorageConfigFragment {},
+                    storage: v1alpha2::SupersetStorageConfigFragment {},
                 },
                 logging: product_logging::spec::default_logging(),
                 // Only the web server (node) is known to request the role mapping from OPA, so
@@ -595,7 +595,7 @@ impl v1alpha1::SupersetConfig {
     }
 }
 
-impl HasStatusCondition for v1alpha1::SupersetCluster {
+impl HasStatusCondition for v1alpha2::SupersetCluster {
     fn conditions(&self) -> Vec<ClusterCondition> {
         match &self.status {
             Some(status) => status.conditions.clone(),
@@ -604,7 +604,7 @@ impl HasStatusCondition for v1alpha1::SupersetCluster {
     }
 }
 
-impl v1alpha1::SupersetCluster {
+impl v1alpha2::SupersetCluster {
     pub fn shared_secret_key_secret_name(&self) -> String {
         format!("{}-secret-key", self.name_any())
     }
@@ -624,7 +624,7 @@ impl v1alpha1::SupersetCluster {
         }
     }
 
-    pub fn get_opa_config(&self) -> Option<&v1alpha1::SupersetOpaRoleMappingConfig> {
+    pub fn get_opa_config(&self) -> Option<&v1alpha2::SupersetOpaRoleMappingConfig> {
         self.spec
             .cluster_config
             .authorization
@@ -648,10 +648,10 @@ mod tests {
     use crate::crd::node_role_group_listener_name;
 
     /// The typed container names returned by `name` must agree with the strum `Display` of
-    /// `v1alpha1::Container`, which the logging configuration still uses as the per-container key.
+    /// `v1alpha2::Container`, which the logging configuration still uses as the per-container key.
     #[test]
     fn container_names_match_display() {
-        for container in v1alpha1::Container::iter() {
+        for container in v1alpha2::Container::iter() {
             assert_eq!(container.name().to_string(), container.to_string());
         }
     }

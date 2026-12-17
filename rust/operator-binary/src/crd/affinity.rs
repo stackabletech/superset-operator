@@ -60,7 +60,7 @@ mod tests {
     };
 
     use super::*;
-    use crate::crd::v1alpha1;
+    use crate::crd::v1alpha2;
 
     #[rstest]
     #[case(SupersetRole::Node)]
@@ -68,7 +68,7 @@ mod tests {
     #[case(SupersetRole::Beat)]
     fn test_affinity_defaults(#[case] role: SupersetRole) {
         let input = r#"
-        apiVersion: superset.stackable.tech/v1alpha1
+        apiVersion: superset.stackable.tech/v1alpha2
         kind: SupersetCluster
         metadata:
           name: simple-superset
@@ -91,12 +91,12 @@ mod tests {
               default:
                 replicas: 1
         "#;
-        let superset: v1alpha1::SupersetCluster =
+        let superset: v1alpha2::SupersetCluster =
             yaml_from_str_singleton_map(input).expect("illegal test input");
         // The role group carries no resource/affinity overrides, so the merged config is just the
         // validated default config.
-        let merged_config: v1alpha1::SupersetConfig =
-            fragment::validate(v1alpha1::SupersetConfig::default_config(
+        let merged_config: v1alpha2::SupersetConfig =
+            fragment::validate(v1alpha2::SupersetConfig::default_config(
                 &superset.name_any(),
                 &role,
                 superset.get_opa_config().map(|opa_config| &opa_config.opa),

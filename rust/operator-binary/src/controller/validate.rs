@@ -33,7 +33,7 @@ use crate::{
     },
     crd::{
         SupersetRole, SupersetRoleGroupType, SupersetRoleType, node_role_group_listener_name,
-        v1alpha1::{
+        v1alpha2::{
             Container, SupersetCluster, SupersetConfig, SupersetConfigFragment,
             SupersetConfigOverrides, SupersetRoleConfig,
         },
@@ -337,10 +337,10 @@ mod tests {
     };
 
     use super::{Error, validate_cluster, validate_logging};
-    use crate::{controller::test_support::default_dereferenced, crd::v1alpha1};
+    use crate::{controller::test_support::default_dereferenced, crd::v1alpha2};
 
     /// Builds a [`Logging`] with automatic log configuration for the Superset and Vector containers.
-    fn automatic_logging(enable_vector_agent: bool) -> Logging<v1alpha1::Container> {
+    fn automatic_logging(enable_vector_agent: bool) -> Logging<v1alpha2::Container> {
         let automatic = || ContainerLogConfig {
             choice: Some(ContainerLogConfigChoice::Automatic(
                 AutomaticContainerLogConfig::default(),
@@ -349,8 +349,8 @@ mod tests {
         Logging {
             enable_vector_agent,
             containers: [
-                (v1alpha1::Container::Superset, automatic()),
-                (v1alpha1::Container::Vector, automatic()),
+                (v1alpha2::Container::Superset, automatic()),
+                (v1alpha2::Container::Vector, automatic()),
             ]
             .into(),
         }
@@ -388,7 +388,7 @@ mod tests {
     #[test]
     fn config_overrides_merge_role_group_over_role() {
         let input = r#"
-        apiVersion: superset.stackable.tech/v1alpha1
+        apiVersion: superset.stackable.tech/v1alpha2
         kind: SupersetCluster
         metadata:
           name: simple-superset
@@ -417,7 +417,7 @@ mod tests {
                     GROUP_ONLY: group
                     SHARED: group
         "#;
-        let superset: v1alpha1::SupersetCluster =
+        let superset: v1alpha2::SupersetCluster =
             yaml_from_str_singleton_map(input).expect("illegal test input");
 
         let dereferenced = default_dereferenced();
@@ -444,7 +444,7 @@ mod tests {
     #[test]
     fn config_overrides_null_value_is_rejected() {
         let input = r#"
-        apiVersion: superset.stackable.tech/v1alpha1
+        apiVersion: superset.stackable.tech/v1alpha2
         kind: SupersetCluster
         metadata:
           name: simple-superset
@@ -468,7 +468,7 @@ mod tests {
               default:
                 replicas: 1
         "#;
-        let result: Result<v1alpha1::SupersetCluster, _> = yaml_from_str_singleton_map(input);
+        let result: Result<v1alpha2::SupersetCluster, _> = yaml_from_str_singleton_map(input);
         assert!(
             result.is_err(),
             "a `null` configOverrides value must be rejected: values are typed as String"
@@ -484,7 +484,7 @@ mod tests {
         };
 
         let input = r#"
-        apiVersion: superset.stackable.tech/v1alpha1
+        apiVersion: superset.stackable.tech/v1alpha2
         kind: SupersetCluster
         metadata:
           name: simple-superset
@@ -507,7 +507,7 @@ mod tests {
               default:
                 replicas: 1
         "#;
-        let superset: v1alpha1::SupersetCluster =
+        let superset: v1alpha2::SupersetCluster =
             yaml_from_str_singleton_map(input).expect("illegal test input");
 
         let validated =
@@ -529,7 +529,7 @@ mod tests {
     #[test]
     fn zero_containerdebug_interval_fails_validation() {
         let input = r#"
-        apiVersion: superset.stackable.tech/v1alpha1
+        apiVersion: superset.stackable.tech/v1alpha2
         kind: SupersetCluster
         metadata:
           name: simple-superset
@@ -553,7 +553,7 @@ mod tests {
               default:
                 replicas: 1
         "#;
-        let superset: v1alpha1::SupersetCluster =
+        let superset: v1alpha2::SupersetCluster =
             yaml_from_str_singleton_map(input).expect("illegal test input");
 
         let Err(error) = validate_cluster(&superset, default_dereferenced(), "test-repo") else {

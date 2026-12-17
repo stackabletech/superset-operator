@@ -13,7 +13,7 @@ spec:
     singular: supersetcluster
   scope: Namespaced
   versions:
-  - name: v1alpha1
+  - name: v1alpha2
     schema:
       openAPIV3Schema:
         description: A Superset cluster stacklet. This resource is managed by the Stackable operator for Apache Superset.
@@ -1037,35 +1037,6 @@ spec:
                         - host
                         type: object
                     type: object
-                  clusterOperation:
-                    default:
-                      reconciliationPaused: false
-                      stopped: false
-                    description: |-
-                      Cluster operations like pause reconciliation or cluster stop.
-
-                      Moved to `.spec.clusterOperation` in v1alpha2.
-                    properties:
-                      reconciliationPaused:
-                        default: false
-                        description: |-
-                          Flag to stop cluster reconciliation by the operator. This means that all changes in the
-                          custom resource spec are ignored until this flag is set to false or removed. The operator
-                          will however still watch the deployed resources at the time and update the custom resource
-                          status field.
-                          If applied at the same time with `stopped`, `reconciliationPaused` will take precedence over
-                          `stopped` and stop the reconciliation immediately.
-                        type: boolean
-                      stopped:
-                        default: false
-                        description: |-
-                          Flag to stop the cluster. This means all deployed resources (e.g. Services, StatefulSets,
-                          ConfigMaps) are kept but all deployed Pods (e.g. replicas from a StatefulSet) are scaled to 0
-                          and therefore stopped and removed.
-                          If applied at the same time with `reconciliationPaused`, the latter will pause reconciliation
-                          and `stopped` will take no effect until `reconciliationPaused` is set to false or removed.
-                        type: boolean
-                    type: object
                   credentialsSecret:
                     description: |-
                       The name of the Secret object containing the admin user credentials.
@@ -1153,6 +1124,32 @@ spec:
                 required:
                 - credentialsSecret
                 - metadataDatabase
+                type: object
+              clusterOperation:
+                default:
+                  reconciliationPaused: false
+                  stopped: false
+                description: Cluster operations like pause reconciliation or cluster stop.
+                properties:
+                  reconciliationPaused:
+                    default: false
+                    description: |-
+                      Flag to stop cluster reconciliation by the operator. This means that all changes in the
+                      custom resource spec are ignored until this flag is set to false or removed. The operator
+                      will however still watch the deployed resources at the time and update the custom resource
+                      status field.
+                      If applied at the same time with `stopped`, `reconciliationPaused` will take precedence over
+                      `stopped` and stop the reconciliation immediately.
+                    type: boolean
+                  stopped:
+                    default: false
+                    description: |-
+                      Flag to stop the cluster. This means all deployed resources (e.g. Services, StatefulSets,
+                      ConfigMaps) are kept but all deployed Pods (e.g. replicas from a StatefulSet) are scaled to 0
+                      and therefore stopped and removed.
+                      If applied at the same time with `reconciliationPaused`, the latter will pause reconciliation
+                      and `stopped` will take no effect until `reconciliationPaused` is set to false or removed.
+                    type: boolean
                 type: object
               image:
                 anyOf:
@@ -2883,7 +2880,7 @@ spec:
     storage: true
     subresources:
       status: {}
-  - name: v1alpha2
+  - name: v1alpha1
     schema:
       openAPIV3Schema:
         description: A Superset cluster stacklet. This resource is managed by the Stackable operator for Apache Superset.
@@ -3907,6 +3904,35 @@ spec:
                         - host
                         type: object
                     type: object
+                  clusterOperation:
+                    default:
+                      reconciliationPaused: false
+                      stopped: false
+                    description: |-
+                      Cluster operations like pause reconciliation or cluster stop.
+
+                      Moved to `.spec.clusterOperation` in v1alpha2.
+                    properties:
+                      reconciliationPaused:
+                        default: false
+                        description: |-
+                          Flag to stop cluster reconciliation by the operator. This means that all changes in the
+                          custom resource spec are ignored until this flag is set to false or removed. The operator
+                          will however still watch the deployed resources at the time and update the custom resource
+                          status field.
+                          If applied at the same time with `stopped`, `reconciliationPaused` will take precedence over
+                          `stopped` and stop the reconciliation immediately.
+                        type: boolean
+                      stopped:
+                        default: false
+                        description: |-
+                          Flag to stop the cluster. This means all deployed resources (e.g. Services, StatefulSets,
+                          ConfigMaps) are kept but all deployed Pods (e.g. replicas from a StatefulSet) are scaled to 0
+                          and therefore stopped and removed.
+                          If applied at the same time with `reconciliationPaused`, the latter will pause reconciliation
+                          and `stopped` will take no effect until `reconciliationPaused` is set to false or removed.
+                        type: boolean
+                    type: object
                   credentialsSecret:
                     description: |-
                       The name of the Secret object containing the admin user credentials.
@@ -3994,32 +4020,6 @@ spec:
                 required:
                 - credentialsSecret
                 - metadataDatabase
-                type: object
-              clusterOperation:
-                default:
-                  reconciliationPaused: false
-                  stopped: false
-                description: Cluster operations like pause reconciliation or cluster stop.
-                properties:
-                  reconciliationPaused:
-                    default: false
-                    description: |-
-                      Flag to stop cluster reconciliation by the operator. This means that all changes in the
-                      custom resource spec are ignored until this flag is set to false or removed. The operator
-                      will however still watch the deployed resources at the time and update the custom resource
-                      status field.
-                      If applied at the same time with `stopped`, `reconciliationPaused` will take precedence over
-                      `stopped` and stop the reconciliation immediately.
-                    type: boolean
-                  stopped:
-                    default: false
-                    description: |-
-                      Flag to stop the cluster. This means all deployed resources (e.g. Services, StatefulSets,
-                      ConfigMaps) are kept but all deployed Pods (e.g. replicas from a StatefulSet) are scaled to 0
-                      and therefore stopped and removed.
-                      If applied at the same time with `reconciliationPaused`, the latter will pause reconciliation
-                      and `stopped` will take no effect until `reconciliationPaused` is set to false or removed.
-                    type: boolean
                 type: object
               image:
                 anyOf:

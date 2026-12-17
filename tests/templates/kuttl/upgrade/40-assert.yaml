@@ -14,3 +14,14 @@ metadata:
 status:
   readyReplicas: 1
   replicas: 1
+---
+# The SupersetCluster was created as v1alpha1 and is served as v1alpha2, which has the
+# clusterOperation at spec level instead of in the clusterConfig.
+apiVersion: superset.stackable.tech/v1alpha2
+kind: SupersetCluster
+metadata:
+  name: superset
+spec:
+  clusterOperation:
+    reconciliationPaused: false
+    stopped: false

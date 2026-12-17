@@ -9,7 +9,7 @@ use stackable_operator::{
     v2::product_logging::framework::{STACKABLE_LOG_DIR, ValidatedContainerLogConfigChoice},
 };
 
-use crate::crd::v1alpha1::Container;
+use crate::crd::v1alpha2::Container;
 
 /// The rotating log file the generated `log_config.py` writes to (consumed by the Vector agent).
 const LOG_FILE: &str = "superset.py.json";

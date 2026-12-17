@@ -285,7 +285,7 @@ pub(crate) mod test_support {
         controller::{
             ValidatedCluster, test_support::default_dereferenced, validate::validate_cluster,
         },
-        crd::v1alpha1,
+        crd::v1alpha2,
     };
 
     /// A validated cluster with a `node`, `worker` and `beat` role (one `default` role group
@@ -296,7 +296,7 @@ pub(crate) mod test_support {
     /// values.
     pub fn validated_cluster() -> ValidatedCluster {
         let input = r#"
-        apiVersion: superset.stackable.tech/v1alpha1
+        apiVersion: superset.stackable.tech/v1alpha2
         kind: SupersetCluster
         metadata:
           name: simple-superset
@@ -325,7 +325,7 @@ pub(crate) mod test_support {
               default:
                 replicas: 1
         "#;
-        let superset: v1alpha1::SupersetCluster =
+        let superset: v1alpha2::SupersetCluster =
             yaml_from_str_singleton_map(input).expect("illegal test input");
         validate_cluster(&superset, default_dereferenced(), "test-repo").expect("validated")
     }

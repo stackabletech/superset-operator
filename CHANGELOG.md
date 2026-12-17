@@ -24,10 +24,10 @@
   at a byte inside a multi-byte character, which put the operator into `CrashLoopBackOff` and
   stopped the reconciliation of every Superset cluster until the object was deleted. The object
   is now rejected with a reconciliation error ([#820]).
-- Add `SupersetCluster` version `v1alpha2`, in which `spec.clusterConfig.clusterOperation` moved to
-  `spec.clusterOperation`, matching all other operators. `v1alpha1` is still served and objects are
-  converted automatically by the conversion webhook, which requires the operator to maintain its CRDs
-  (the default) ([#823]).
+- Add `SupersetCluster` version `v1alpha2`, which is now the storage version. In it,
+  `spec.clusterConfig.clusterOperation` moved to `spec.clusterOperation`, matching all other
+  operators. `v1alpha1` is still served and objects are converted automatically by the conversion
+  webhook, which requires the operator to maintain its CRDs (the default) ([#823]).
 
 ### Removed
 

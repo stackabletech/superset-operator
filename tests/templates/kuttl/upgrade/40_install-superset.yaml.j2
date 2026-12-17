@@ -30,6 +30,8 @@ stringData:
   clientSecret: R1bxHUD569vHeQdw
 {% endif %}
 ---
+# Created as v1alpha1, so that the conversion webhook is exercised against a real API server.
+# Step 70 then changes the SupersetCluster via v1alpha2, as users do after upgrading the operator.
 apiVersion: superset.stackable.tech/v1alpha1
 kind: SupersetCluster
 metadata:

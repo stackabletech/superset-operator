@@ -24,7 +24,7 @@ use crate::{
         databases::{
             CeleryBrokerConnection, CeleryResultsBackendConnection, MetadataDatabaseConnection,
         },
-        v1alpha1::SupersetConfigOverrides,
+        v1alpha2::SupersetConfigOverrides,
     },
 };
 
@@ -301,7 +301,7 @@ mod tests {
     use super::{DEFAULT_WEBSERVER_TIMEOUT, rolegroup_properties, webserver_timeout};
     use crate::{
         controller::{ValidatedLogging, ValidatedSupersetConfig},
-        crd::{SupersetConfigOptions, SupersetRole, v1alpha1::SupersetConfigOverrides},
+        crd::{SupersetConfigOptions, SupersetRole, v1alpha2::SupersetConfigOverrides},
     };
 
     /// Builds a [`ValidatedSupersetConfig`] with only the fields that affect `rolegroup_properties`

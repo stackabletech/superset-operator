@@ -13,7 +13,7 @@ use strum::{EnumDiscriminants, IntoStaticStr};
 use crate::{
     SUPERSET_OPERATOR_NAME,
     controller::{Applied, KubernetesResources},
-    crd::v1alpha1::{SupersetCluster, SupersetClusterStatus},
+    crd::v1alpha2::{SupersetCluster, SupersetClusterStatus},
 };
 
 #[derive(Snafu, Debug, EnumDiscriminants)]
@@ -50,7 +50,7 @@ pub async fn update_status(
     }
 
     let cluster_operation_cond_builder =
-        ClusterOperationsConditionBuilder::new(&superset.spec.cluster_config.cluster_operation);
+        ClusterOperationsConditionBuilder::new(&superset.spec.cluster_operation);
 
     let status = SupersetClusterStatus {
         conditions: compute_conditions(

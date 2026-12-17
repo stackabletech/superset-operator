@@ -42,7 +42,7 @@ use crate::{
             CeleryBrokerConnection, CeleryResultsBackendConnection,
             CeleryResultsBackendConnectionDetails, MetadataDatabaseConnection,
         },
-        v1alpha1::Container,
+        v1alpha2::Container,
     },
 };
 

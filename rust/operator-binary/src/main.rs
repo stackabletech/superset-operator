@@ -40,7 +40,7 @@ use crate::{
     crd::{
         APP_NAME, SupersetCluster, SupersetClusterVersion,
         druidconnection::{self, DruidConnection, DruidConnectionVersion},
-        v1alpha1,
+        v1alpha2,
     },
     druid_connection_controller::DRUID_CONNECTION_FULL_CONTROLLER_NAME,
     webhooks::conversion::create_webhook_server,
@@ -76,7 +76,7 @@ async fn main() -> anyhow::Result<()> {
     let opts = Opts::parse();
     match opts.cmd {
         Command::Crd => {
-            SupersetCluster::merged_crd(SupersetClusterVersion::V1Alpha1)?
+            SupersetCluster::merged_crd(SupersetClusterVersion::V1Alpha2)?
                 .print_yaml_schema(built_info::PKG_VERSION, &SerializeOptions::default())?;
             DruidConnection::merged_crd(DruidConnectionVersion::V1Alpha1)?
                 .print_yaml_schema(built_info::PKG_VERSION, &SerializeOptions::default())?;
@@ -122,7 +122,7 @@ async fn main() -> anyhow::Result<()> {
             let mut readiness_checks = HealthCheckRegistry::new();
             let superset_cluster_crd_check = readiness_checks.register(format!(
                 "CRD {crd} established",
-                crd = v1alpha1::SupersetCluster::crd_name()
+                crd = v1alpha2::SupersetCluster::crd_name()
             ));
             let druid_connection_crd_check = readiness_checks.register(format!(
                 "CRD {crd} established",
@@ -149,7 +149,7 @@ async fn main() -> anyhow::Result<()> {
                 },
             ));
             let superset_controller = Controller::new(
-                watch_namespace.get_api::<DeserializeGuard<v1alpha1::SupersetCluster>>(&client),
+                watch_namespace.get_api::<DeserializeGuard<v1alpha2::SupersetCluster>>(&client),
                 watcher::Config::default(),
             );
             let authentication_class_store = superset_controller.store();
@@ -260,7 +260,7 @@ async fn main() -> anyhow::Result<()> {
             let config_map_store = druid_connection_controller.store();
             let druid_connection_controller = druid_connection_controller
                 .watches(
-                    watch_namespace.get_api::<DeserializeGuard<v1alpha1::SupersetCluster>>(&client),
+                    watch_namespace.get_api::<DeserializeGuard<v1alpha2::SupersetCluster>>(&client),
                     watcher::Config::default(),
                     move |superset_cluster| {
                         superset_cluster_store
@@ -332,13 +332,13 @@ async fn main() -> anyhow::Result<()> {
                 .await?;
                 druid_connection_crd_check.mark_passed();
                 // The druid_controller also watches SupersetCluster
-                signal::crd_established(&client, v1alpha1::SupersetCluster::crd_name()).await?;
+                signal::crd_established(&client, v1alpha2::SupersetCluster::crd_name()).await?;
                 superset_cluster_crd_check.mark_passed();
                 druid_connection_controller.await
             };
 
             let delayed_superset_controller = async {
-                signal::crd_established(&client, v1alpha1::SupersetCluster::crd_name()).await?;
+                signal::crd_established(&client, v1alpha2::SupersetCluster::crd_name()).await?;
                 superset_cluster_crd_check.mark_passed();
                 superset_controller.await
             };
@@ -357,7 +357,7 @@ async fn main() -> anyhow::Result<()> {
 }
 
 fn references_authentication_class(
-    superset: &DeserializeGuard<v1alpha1::SupersetCluster>,
+    superset: &DeserializeGuard<v1alpha2::SupersetCluster>,
     authentication_class: &DeserializeGuard<core::v1alpha1::AuthenticationClass>,
 ) -> bool {
     let Ok(superset) = &superset.0 else {
@@ -374,7 +374,7 @@ fn references_authentication_class(
 }
 
 fn references_config_map(
-    superset: &DeserializeGuard<v1alpha1::SupersetCluster>,
+    superset: &DeserializeGuard<v1alpha2::SupersetCluster>,
     config_map: &DeserializeGuard<ConfigMap>,
 ) -> bool {
     let Ok(superset) = &superset.0 else {
@@ -394,7 +394,7 @@ fn references_config_map(
 }
 
 fn valid_druid_connection(
-    superset_cluster: &DeserializeGuard<v1alpha1::SupersetCluster>,
+    superset_cluster: &DeserializeGuard<v1alpha2::SupersetCluster>,
     druid_connection: &DeserializeGuard<druidconnection::v1alpha1::DruidConnection>,
 ) -> bool {
     let Ok(druid_connection) = &druid_connection.0 else {

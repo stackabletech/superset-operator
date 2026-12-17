@@ -38,7 +38,7 @@ annotations:
       url: https://quay.io/repository/stackable/sdp/superset-operator
   artifacthub.io/crds: |-
     - kind: SupersetCluster
-      version: v1alpha1
+      version: v1alpha2
       name: supersetclusters.superset.stackable.tech
       displayName: SupersetCluster
       description: A Superset cluster stacklet. This resource is managed by the Stackable operator for Apache Superset.

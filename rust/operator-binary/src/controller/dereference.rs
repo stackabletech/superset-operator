@@ -8,7 +8,7 @@ use snafu::{ResultExt, Snafu};
 
 use crate::crd::{
     authentication::SupersetClientAuthenticationDetailsResolved,
-    authorization::SupersetOpaConfigResolved, v1alpha1::SupersetCluster,
+    authorization::SupersetOpaConfigResolved, v1alpha2::SupersetCluster,
 };
 
 #[derive(Snafu, Debug)]

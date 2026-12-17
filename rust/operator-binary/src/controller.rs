@@ -62,7 +62,7 @@ use crate::{
         databases::{
             CeleryBrokerConnection, CeleryResultsBackendConnection, MetadataDatabaseConnection,
         },
-        v1alpha1::{
+        v1alpha2::{
             SupersetCluster, SupersetConfig, SupersetConfigOverrides, SupersetStorageConfig,
         },
     },
@@ -452,7 +452,7 @@ pub async fn reconcile_superset(
     let applied = Applier::new(
         client,
         &validated,
-        ClusterResourceApplyStrategy::from(&superset.spec.cluster_config.cluster_operation),
+        ClusterResourceApplyStrategy::from(&superset.spec.cluster_operation),
         &superset.spec.object_overrides,
     )
     .apply(resources)
@@ -541,7 +541,7 @@ mod controller_tests {
     fn reconcile_exits_early_for_deleted_cluster() {
         let superset = yaml_serde::from_str(
             r#"
-apiVersion: superset.stackable.tech/v1alpha1
+apiVersion: superset.stackable.tech/v1alpha2
 kind: SupersetCluster
 metadata:
   name: superset
