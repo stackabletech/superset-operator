@@ -76,7 +76,7 @@ mod tests {
           image:
             productVersion: 6.1.0
           clusterConfig:
-            credentialsSecret: superset-admin-credentials
+            credentialsSecretName: superset-admin-credentials
             metadataDatabase:
               postgresql:
                 host: superset-postgresql

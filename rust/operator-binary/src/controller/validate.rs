@@ -398,7 +398,7 @@ mod tests {
           image:
             productVersion: 4.1.4
           clusterConfig:
-            credentialsSecret: superset-admin-credentials
+            credentialsSecretName: superset-admin-credentials
             metadataDatabase:
               postgresql:
                 host: superset-postgresql
@@ -454,7 +454,7 @@ mod tests {
           image:
             productVersion: 4.1.4
           clusterConfig:
-            credentialsSecret: superset-admin-credentials
+            credentialsSecretName: superset-admin-credentials
             metadataDatabase:
               postgresql:
                 host: superset-postgresql
@@ -494,7 +494,7 @@ mod tests {
           image:
             productVersion: 4.1.4
           clusterConfig:
-            credentialsSecret: superset-admin-credentials
+            credentialsSecretName: superset-admin-credentials
             metadataDatabase:
               postgresql:
                 host: superset-postgresql
@@ -539,7 +539,7 @@ mod tests {
           image:
             productVersion: 4.1.4
           clusterConfig:
-            credentialsSecret: superset-admin-credentials
+            credentialsSecretName: superset-admin-credentials
             metadataDatabase:
               postgresql:
                 host: superset-postgresql

@@ -57,7 +57,7 @@ spec:
       - authenticationClass: keycloak2-$NAMESPACE
         oidc:
           clientCredentialsSecret: superset-keycloak2-client
-    credentialsSecret: superset-admin-credentials
+    credentialsSecretName: superset-admin-credentials
     metadataDatabase:
       postgresql:
         host: superset-postgresql

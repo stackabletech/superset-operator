@@ -15,13 +15,16 @@ status:
   readyReplicas: 1
   replicas: 1
 ---
-# The SupersetCluster was created as v1alpha1 and is served as v1alpha2, which has the
-# clusterOperation at spec level instead of in the clusterConfig.
+# The SupersetCluster was created as v1alpha1 and is served as v1alpha2, which renamed
+# clusterConfig.credentialsSecret to clusterConfig.credentialsSecretName and moved the
+# clusterOperation from the clusterConfig to the spec.
 apiVersion: superset.stackable.tech/v1alpha2
 kind: SupersetCluster
 metadata:
   name: superset
 spec:
+  clusterConfig:
+    credentialsSecretName: superset-admin-credentials
   clusterOperation:
     reconciliationPaused: false
     stopped: false

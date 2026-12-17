@@ -265,8 +265,7 @@ pub mod versioned {
         /// Read the
         /// [getting started guide first steps](DOCS_BASE_URL_PLACEHOLDER/superset/getting_started/first_steps)
         /// to find out more.
-        // TODO: In the future rename this to `credentialsSecretName`
-        #[serde(rename = "credentialsSecret")]
+        #[versioned(changed(in = "v1alpha2", previous_name = "credentials_secret"))]
         pub credentials_secret_name: String,
 
         /// Cluster operations like pause reconciliation or cluster stop.
@@ -704,7 +703,7 @@ mod tests {
                   reconciliationPaused: false
                   stopped: true
                 clusterConfig:
-                  credentialsSecret: superset-admin-credentials
+                  credentialsSecretName: superset-admin-credentials
                   metadataDatabase:
                     postgresql:
                       host: superset-postgresql
@@ -763,6 +762,14 @@ mod tests {
                         .remove("clusterOperation");
                     if let Some(cluster_operation) = cluster_operation {
                         spec["clusterConfig"]["clusterOperation"] = cluster_operation;
+                    }
+                    // In v1alpha1 the credentialsSecretName is called credentialsSecret
+                    let cluster_config = spec["clusterConfig"]
+                        .as_object_mut()
+                        .expect("clusterConfig must be an object");
+                    if let Some(credentials_secret) = cluster_config.remove("credentialsSecretName")
+                    {
+                        cluster_config.insert("credentialsSecret".to_owned(), credentials_secret);
                     }
                     serde_json::from_value(spec)
                         .expect("Failed to deserialize v1alpha1::SupersetClusterSpec")

@@ -39,7 +39,7 @@ spec:
 {% endif %}
     pullPolicy: IfNotPresent
   clusterConfig:
-    credentialsSecret: superset-admin-credentials
+    credentialsSecretName: superset-admin-credentials
     metadataDatabase:
       postgresql:
         host: superset-postgresql
