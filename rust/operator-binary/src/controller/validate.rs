@@ -222,8 +222,8 @@ pub fn validate_cluster(
             opa_config,
             credentials_secret_name: parse_secret_name(&cluster_config.credentials_secret_name)?,
             secret_key_secret_name: parse_secret_name(&superset.shared_secret_key_secret_name())?,
-            mapbox_secret: cluster_config
-                .mapbox_secret
+            mapbox_secret_name: cluster_config
+                .mapbox_secret_name
                 .as_deref()
                 .map(parse_secret_name)
                 .transpose()?,

@@ -30,6 +30,7 @@
   - `spec.clusterConfig.clusterOperation` moved to `spec.clusterOperation`, matching all other
     operators.
   - `spec.clusterConfig.credentialsSecret` is renamed to `spec.clusterConfig.credentialsSecretName`.
+  - `spec.clusterConfig.mapboxSecret` is renamed to `spec.clusterConfig.mapboxSecretName`.
 
 ### Removed
 

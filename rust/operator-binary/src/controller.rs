@@ -201,7 +201,7 @@ pub struct ValidatedClusterConfig {
     /// Name of the auto-generated Secret holding the Flask `SECRET_KEY`.
     pub secret_key_secret_name: SecretName,
     /// Name of the Secret holding the Mapbox API key, if configured.
-    pub mapbox_secret: Option<SecretName>,
+    pub mapbox_secret_name: Option<SecretName>,
     /// Connection to the metadata database.
     pub metadata_database: MetadataDatabaseConnection,
     /// Connection to the Celery results backend, if configured.

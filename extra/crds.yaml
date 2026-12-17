@@ -1044,7 +1044,7 @@ spec:
                       [getting started guide first steps](https://docs.stackable.tech/home/nightly/superset/getting_started/first_steps)
                       to find out more.
                     type: string
-                  mapboxSecret:
+                  mapboxSecretName:
                     description: |-
                       The name of a Secret object.
                       The Secret should contain a key `connections.mapboxApiKey`.

@@ -279,8 +279,9 @@ pub mod versioned {
         /// The Secret should contain a key `connections.mapboxApiKey`.
         /// This is the API key required for map charts to work that use mapbox.
         /// The token should be in the JWT format.
+        #[versioned(changed(in = "v1alpha2", previous_name = "mapbox_secret"))]
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        pub mapbox_secret: Option<String>,
+        pub mapbox_secret_name: Option<String>,
 
         /// Name of the Vector aggregator [discovery ConfigMap](DOCS_BASE_URL_PLACEHOLDER/concepts/service_discovery).
         /// It must contain the key `ADDRESS` with the address of the Vector aggregator.
@@ -715,6 +716,7 @@ mod tests {
                     roleMappingFromOpa:
                       configMapName: opa
                       package: superset
+                  mapboxSecretName: superset-mapbox-api-key
                   vectorAggregatorConfigMapName: vector-aggregator-discovery
                 nodes:
                   envOverrides:
@@ -763,13 +765,17 @@ mod tests {
                     if let Some(cluster_operation) = cluster_operation {
                         spec["clusterConfig"]["clusterOperation"] = cluster_operation;
                     }
-                    // In v1alpha1 the credentialsSecretName is called credentialsSecret
+                    // In v1alpha1 these clusterConfig fields have no `Name` suffix
                     let cluster_config = spec["clusterConfig"]
                         .as_object_mut()
                         .expect("clusterConfig must be an object");
-                    if let Some(credentials_secret) = cluster_config.remove("credentialsSecretName")
-                    {
-                        cluster_config.insert("credentialsSecret".to_owned(), credentials_secret);
+                    for (v1alpha2_key, v1alpha1_key) in [
+                        ("credentialsSecretName", "credentialsSecret"),
+                        ("mapboxSecretName", "mapboxSecret"),
+                    ] {
+                        if let Some(value) = cluster_config.remove(v1alpha2_key) {
+                            cluster_config.insert(v1alpha1_key.to_owned(), value);
+                        }
                     }
                     serde_json::from_value(spec)
                         .expect("Failed to deserialize v1alpha1::SupersetClusterSpec")
