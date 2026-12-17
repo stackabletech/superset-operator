@@ -16,6 +16,7 @@ impl From<v1alpha1::SupersetClusterSpec> for v1alpha2::SupersetClusterSpec {
                     .cluster_config
                     .vector_aggregator_config_map_name,
             },
+            // Relevant line
             cluster_operation: old.cluster_config.cluster_operation,
             object_overrides: old.object_overrides,
             nodes: old.nodes,
@@ -36,6 +37,7 @@ impl From<v1alpha2::SupersetClusterSpec> for v1alpha1::SupersetClusterSpec {
                 celery_results_backend: new.cluster_config.celery_results_backend,
                 celery_broker: new.cluster_config.celery_broker,
                 credentials_secret_name: new.cluster_config.credentials_secret_name,
+                // Relevant line
                 cluster_operation: new.cluster_operation,
                 mapbox_secret: new.cluster_config.mapbox_secret,
                 vector_aggregator_config_map_name: new
