@@ -1,0 +1,11 @@
+---
+apiVersion: superset.stackable.tech/v1alpha1
+kind: SupersetCluster
+metadata:
+  name: superset
+spec:
+  clusterConfig:
+    authentication: []
+    clusterOperation:
+      stopped: false
+      reconciliationPaused: false
