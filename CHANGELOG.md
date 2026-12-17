@@ -16,8 +16,7 @@
   which requires the operator to maintain its CRDs (the default). Before upgrading, check that no
   `SupersetCluster` has a Warning event saying "SupersetCluster object is invalid" (or check the
   operator log). The conversion webhook cannot convert such an object, which makes reading all
-  `SupersetCluster`s fail and stops the reconciliation of every Superset cluster.
-  <br>
+  `SupersetCluster`s fail and stops the reconciliation of every Superset cluster.\
   In `v1alpha2`:
   - `spec.clusterConfig.clusterOperation` moved to `spec.clusterOperation`, matching all other
     operators.
