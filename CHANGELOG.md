@@ -11,6 +11,17 @@
 - Bump `stackable-operator` to 0.124.0 ([#820]).
 - All containers the operator creates now set `allowPrivilegeEscalation: false` and drop all
   capabilities, so product Pods meet the `restricted` Pod Security Standard ([#820]).
+- Add `SupersetCluster` version `v1alpha2`, which is now the storage version ([#823]).
+  `v1alpha1` is still served and objects are converted automatically by the conversion webhook,
+  which requires the operator to maintain its CRDs (the default). Before upgrading, check that no
+  `SupersetCluster` has a Warning event saying "SupersetCluster object is invalid" (or check the
+  operator log). The conversion webhook cannot convert such an object, which makes reading all
+  `SupersetCluster`s fail and stops the reconciliation of every Superset cluster.\
+  In `v1alpha2`:
+  - `spec.clusterConfig.clusterOperation` moved to `spec.clusterOperation`, matching all other
+    operators.
+  - `spec.clusterConfig.credentialsSecret` is renamed to `spec.clusterConfig.credentialsSecretName`.
+  - `spec.clusterConfig.mapboxSecret` is renamed to `spec.clusterConfig.mapboxSecretName`.
 
 ### Fixed
 
@@ -32,6 +43,7 @@
 
 [#818]: https://github.com/stackabletech/superset-operator/pull/818
 [#820]: https://github.com/stackabletech/superset-operator/pull/820
+[#823]: https://github.com/stackabletech/superset-operator/pull/823
 
 ## [26.7.1] - 2026-12-16
 

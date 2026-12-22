@@ -62,7 +62,7 @@ use crate::{
         databases::{
             CeleryBrokerConnection, CeleryResultsBackendConnection, MetadataDatabaseConnection,
         },
-        v1alpha1::{
+        v1alpha2::{
             SupersetCluster, SupersetConfig, SupersetConfigOverrides, SupersetStorageConfig,
         },
     },
@@ -201,7 +201,7 @@ pub struct ValidatedClusterConfig {
     /// Name of the auto-generated Secret holding the Flask `SECRET_KEY`.
     pub secret_key_secret_name: SecretName,
     /// Name of the Secret holding the Mapbox API key, if configured.
-    pub mapbox_secret: Option<SecretName>,
+    pub mapbox_secret_name: Option<SecretName>,
     /// Connection to the metadata database.
     pub metadata_database: MetadataDatabaseConnection,
     /// Connection to the Celery results backend, if configured.
@@ -452,7 +452,7 @@ pub async fn reconcile_superset(
     let applied = Applier::new(
         client,
         &validated,
-        ClusterResourceApplyStrategy::from(&superset.spec.cluster_config.cluster_operation),
+        ClusterResourceApplyStrategy::from(&superset.spec.cluster_operation),
         &superset.spec.object_overrides,
     )
     .apply(resources)
@@ -541,7 +541,7 @@ mod controller_tests {
     fn reconcile_exits_early_for_deleted_cluster() {
         let superset = yaml_serde::from_str(
             r#"
-apiVersion: superset.stackable.tech/v1alpha1
+apiVersion: superset.stackable.tech/v1alpha2
 kind: SupersetCluster
 metadata:
   name: superset

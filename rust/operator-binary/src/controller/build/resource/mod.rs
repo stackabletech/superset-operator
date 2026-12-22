@@ -42,7 +42,7 @@ use crate::{
             CeleryBrokerConnection, CeleryResultsBackendConnection,
             CeleryResultsBackendConnectionDetails, MetadataDatabaseConnection,
         },
-        v1alpha1::Container,
+        v1alpha2::Container,
     },
 };
 
@@ -198,10 +198,10 @@ fn build_env_vars(
         );
     }
 
-    if let Some(mapbox_secret) = &validated.cluster_config.mapbox_secret {
+    if let Some(mapbox_secret_name) = &validated.cluster_config.mapbox_secret_name {
         env_vars = env_vars.with_secret_key_ref(
             &MAPBOX_API_KEY_ENV,
-            mapbox_secret,
+            mapbox_secret_name,
             &MAPBOX_API_KEY_SECRET_KEY,
         );
     }

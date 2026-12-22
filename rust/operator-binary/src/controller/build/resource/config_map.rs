@@ -12,7 +12,7 @@ use crate::{
             properties::{ConfigFileName, product_logging, superset_config},
         },
     },
-    crd::{SupersetRole, v1alpha1::SupersetConfigOverrides},
+    crd::{SupersetRole, v1alpha2::SupersetConfigOverrides},
 };
 
 #[derive(Snafu, Debug)]
@@ -84,7 +84,7 @@ mod tests {
     use super::*;
     use crate::{
         controller::{test_support::default_dereferenced, validate::validate_cluster},
-        crd::v1alpha1,
+        crd::v1alpha2,
     };
 
     /// The rolegroup ConfigMap carries `superset_config.py` and (for automatic logging)
@@ -92,7 +92,7 @@ mod tests {
     #[test]
     fn build_rolegroup_config_map_renders_expected_data() {
         let input = r#"
-        apiVersion: superset.stackable.tech/v1alpha1
+        apiVersion: superset.stackable.tech/v1alpha2
         kind: SupersetCluster
         metadata:
           name: simple-superset
@@ -102,7 +102,7 @@ mod tests {
           image:
             productVersion: 4.1.4
           clusterConfig:
-            credentialsSecret: superset-admin-credentials
+            credentialsSecretName: superset-admin-credentials
             metadataDatabase:
               postgresql:
                 host: superset-postgresql
@@ -113,7 +113,7 @@ mod tests {
               default:
                 replicas: 1
         "#;
-        let superset: v1alpha1::SupersetCluster =
+        let superset: v1alpha2::SupersetCluster =
             yaml_from_str_singleton_map(input).expect("illegal test input");
         let validated =
             validate_cluster(&superset, default_dereferenced(), "test-repo").expect("validated");

@@ -37,7 +37,7 @@ use crate::{
     },
     crd::{
         INTERNAL_SECRET_SECRET_KEY, METADATA_DATABASE_ENV_PREFIX, PYTHONPATH, druidconnection,
-        v1alpha1,
+        v1alpha2,
     },
     druid_connection_controller::job_state::{JobState, get_job_state},
 };
@@ -197,7 +197,7 @@ pub async fn reconcile_druid_connection(
                     .is_some();
 
                 let superset_cluster = client
-                    .get::<v1alpha1::SupersetCluster>(
+                    .get::<v1alpha2::SupersetCluster>(
                         druid_connection.superset_name(),
                         &druid_connection.superset_namespace().context(
                             DruidConnectionNoNamespaceSnafu {
@@ -342,7 +342,7 @@ constant!(IMPORT_JOB_CONTAINER_NAME: ContainerName = "superset-import-druid-conn
 
 /// Builds the import job.  When run it will import the druid connection into the database.
 async fn build_import_job(
-    superset_cluster: &v1alpha1::SupersetCluster,
+    superset_cluster: &v1alpha2::SupersetCluster,
     druid_connection: &druidconnection::v1alpha1::DruidConnection,
     resolved_product_image: &ResolvedProductImage,
     sqlalchemy_str: &str,
@@ -533,9 +533,9 @@ spec: {}
     /// database credential env vars, each exactly once.
     #[tokio::test]
     async fn import_job_env_vars_are_set_exactly_once() {
-        let superset: v1alpha1::SupersetCluster = yaml_from_str_singleton_map(
+        let superset: v1alpha2::SupersetCluster = yaml_from_str_singleton_map(
             r#"
-        apiVersion: superset.stackable.tech/v1alpha1
+        apiVersion: superset.stackable.tech/v1alpha2
         kind: SupersetCluster
         metadata:
           name: simple-superset
@@ -545,7 +545,7 @@ spec: {}
           image:
             productVersion: 4.1.4
           clusterConfig:
-            credentialsSecret: superset-admin-credentials
+            credentialsSecretName: superset-admin-credentials
             metadataDatabase:
               postgresql:
                 host: superset-postgresql

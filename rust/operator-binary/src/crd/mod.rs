@@ -46,7 +46,7 @@ use crate::crd::{
     databases::{
         CeleryBrokerConnection, CeleryResultsBackendConnection, MetadataDatabaseConnection,
     },
-    v1alpha1::SupersetRoleConfig,
+    v1alpha2::SupersetRoleConfig,
 };
 
 // Default listener class used by the rolegroup listener.
@@ -61,6 +61,7 @@ fn default_listener_class() -> ListenerClassName {
 pub mod affinity;
 pub mod authentication;
 pub mod authorization;
+mod conversions;
 pub mod databases;
 pub mod druidconnection;
 
@@ -96,16 +97,16 @@ pub const METRICS_PORT: Port = Port(9102);
 const DEFAULT_NODE_GRACEFUL_SHUTDOWN_TIMEOUT: Duration = Duration::from_minutes_unchecked(2);
 
 pub type SupersetRoleType = Role<
-    v1alpha1::SupersetConfigFragment,
-    v1alpha1::SupersetConfigOverrides,
+    v1alpha2::SupersetConfigFragment,
+    v1alpha2::SupersetConfigOverrides,
     SupersetRoleConfig,
     GenericCommonConfig,
 >;
 
 pub type SupersetRoleGroupType = RoleGroup<
-    v1alpha1::SupersetConfigFragment,
+    v1alpha2::SupersetConfigFragment,
     GenericCommonConfig,
-    v1alpha1::SupersetConfigOverrides,
+    v1alpha2::SupersetConfigOverrides,
 >;
 
 #[derive(Display, EnumIter, EnumString)]
@@ -150,7 +151,9 @@ pub enum SupersetConfigOptions {
 }
 
 #[versioned(
-    version(name = "v1alpha1"),
+    // The From impls between v1alpha1 and v1alpha2 are hand-written in `conversions.rs`
+    version(name = "v1alpha1", skip(from)),
+    version(name = "v1alpha2"),
     crates(
         kube_core = "stackable_operator::kube::core",
         kube_client = "stackable_operator::kube::client",
@@ -168,7 +171,7 @@ pub mod versioned {
         group = "superset.stackable.tech",
         plural = "supersetclusters",
         shortname = "superset",
-        status = "v1alpha1::SupersetClusterStatus",
+        status = "v1alpha2::SupersetClusterStatus",
         namespaced,
     ))]
     #[derive(Clone, CustomResource, Debug, Deserialize, JsonSchema, PartialEq, Serialize)]
@@ -179,7 +182,14 @@ pub mod versioned {
 
         /// Settings that affect all roles and role groups.
         /// The settings in the `clusterConfig` are cluster wide settings that do not need to be configurable at role or role group level.
-        pub cluster_config: v1alpha1::SupersetClusterConfig,
+        pub cluster_config: SupersetClusterConfig,
+
+        /// Cluster operations like pause reconciliation or cluster stop.
+        //
+        // It used to be located at `.spec.clusterConfig.clusterOperation` (as it was wrongly placed).
+        #[versioned(added(in = "v1alpha2"))]
+        #[serde(default)]
+        pub cluster_operation: ClusterOperation,
 
         // no doc - docs in the struct.
         #[serde(default)]
@@ -232,7 +242,7 @@ pub mod versioned {
         /// they can be assigned to a user.
         /// Warning: Any user roles assigned with the Superset UI are discarded.
         #[serde(skip_serializing_if = "Option::is_none")]
-        pub authorization: Option<v1alpha1::SupersetAuthorization>,
+        pub authorization: Option<v1alpha2::SupersetAuthorization>,
 
         /// Configure the database where Superset stores all its internal metadata.
         pub metadata_database: MetadataDatabaseConnection,
@@ -255,11 +265,13 @@ pub mod versioned {
         /// Read the
         /// [getting started guide first steps](DOCS_BASE_URL_PLACEHOLDER/superset/getting_started/first_steps)
         /// to find out more.
-        // TODO: In the future rename this to `credentialsSecretName`
-        #[serde(rename = "credentialsSecret")]
+        #[versioned(changed(in = "v1alpha2", previous_name = "credentials_secret"))]
         pub credentials_secret_name: String,
 
         /// Cluster operations like pause reconciliation or cluster stop.
+        ///
+        /// Moved to `.spec.clusterOperation` in v1alpha2.
+        #[versioned(removed(in = "v1alpha2"))]
         #[serde(default)]
         pub cluster_operation: ClusterOperation,
 
@@ -267,8 +279,9 @@ pub mod versioned {
         /// The Secret should contain a key `connections.mapboxApiKey`.
         /// This is the API key required for map charts to work that use mapbox.
         /// The token should be in the JWT format.
+        #[versioned(changed(in = "v1alpha2", previous_name = "mapbox_secret"))]
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        pub mapbox_secret: Option<String>,
+        pub mapbox_secret_name: Option<String>,
 
         /// Name of the Vector aggregator [discovery ConfigMap](DOCS_BASE_URL_PLACEHOLDER/concepts/service_discovery).
         /// It must contain the key `ADDRESS` with the address of the Vector aggregator.
@@ -305,10 +318,10 @@ pub mod versioned {
 
         /// CPU and memory limits for Superset pods
         #[fragment_attrs(serde(default))]
-        pub resources: Resources<v1alpha1::SupersetStorageConfig, NoRuntimeLimits>,
+        pub resources: Resources<v1alpha2::SupersetStorageConfig, NoRuntimeLimits>,
 
         #[fragment_attrs(serde(default))]
-        pub logging: Logging<v1alpha1::Container>,
+        pub logging: Logging<v1alpha2::Container>,
 
         #[fragment_attrs(serde(default))]
         pub affinity: StackableAffinity,
@@ -324,7 +337,7 @@ pub mod versioned {
     #[derive(Clone, Debug, Deserialize, Eq, JsonSchema, PartialEq, Serialize)]
     #[serde(rename_all = "camelCase")]
     pub struct SupersetAuthorization {
-        pub role_mapping_from_opa: v1alpha1::SupersetOpaRoleMappingConfig,
+        pub role_mapping_from_opa: v1alpha2::SupersetOpaRoleMappingConfig,
     }
 
     #[derive(Clone, Deserialize, Serialize, Eq, JsonSchema, Debug, PartialEq)]
@@ -384,9 +397,9 @@ pub mod versioned {
     }
 }
 
-impl Default for v1alpha1::SupersetRoleConfig {
+impl Default for v1alpha2::SupersetRoleConfig {
     fn default() -> Self {
-        v1alpha1::SupersetRoleConfig {
+        v1alpha2::SupersetRoleConfig {
             listener_class: default_listener_class(),
             common: Default::default(),
         }
@@ -449,16 +462,16 @@ pub fn node_role_group_listener_name(cluster_name: &ClusterName) -> ListenerName
 }
 
 // Typed container names. They must match the strum `Display` (kebab-case) of the
-// `v1alpha1::Container` variants, which is pinned by a unit test.
+// `v1alpha2::Container` variants, which is pinned by a unit test.
 constant!(SUPERSET_CONTAINER_NAME: ContainerName = "superset");
 constant!(VECTOR_CONTAINER_NAME: ContainerName = "vector");
 
-impl v1alpha1::Container {
+impl v1alpha2::Container {
     /// The typed container name of this variant.
     pub fn name(&self) -> &'static ContainerName {
         match self {
-            v1alpha1::Container::Superset => &SUPERSET_CONTAINER_NAME,
-            v1alpha1::Container::Vector => &VECTOR_CONTAINER_NAME,
+            v1alpha2::Container::Superset => &SUPERSET_CONTAINER_NAME,
+            v1alpha2::Container::Vector => &VECTOR_CONTAINER_NAME,
         }
     }
 }
@@ -510,14 +523,14 @@ impl FlaskAppConfigOptions for SupersetConfigOptions {
     }
 }
 
-impl v1alpha1::SupersetConfig {
+impl v1alpha2::SupersetConfig {
     pub(crate) fn default_config(
         cluster_name: &str,
         role: &SupersetRole,
         opa_config: Option<&OpaConfig>,
-    ) -> v1alpha1::SupersetConfigFragment {
+    ) -> v1alpha2::SupersetConfigFragment {
         match role {
-            SupersetRole::Node => v1alpha1::SupersetConfigFragment {
+            SupersetRole::Node => v1alpha2::SupersetConfigFragment {
                 resources: ResourcesFragment {
                     cpu: CpuLimitsFragment {
                         min: Some(Quantity("300m".to_owned())),
@@ -527,7 +540,7 @@ impl v1alpha1::SupersetConfig {
                         limit: Some(Quantity("2Gi".to_owned())),
                         runtime_limits: NoRuntimeLimitsFragment {},
                     },
-                    storage: v1alpha1::SupersetStorageConfigFragment {},
+                    storage: v1alpha2::SupersetStorageConfigFragment {},
                 },
                 logging: product_logging::spec::default_logging(),
                 affinity: affinity::get_affinity(cluster_name, role, opa_config),
@@ -536,7 +549,7 @@ impl v1alpha1::SupersetConfig {
                 row_limit: None,
                 webserver_timeout: None,
             },
-            SupersetRole::Worker => v1alpha1::SupersetConfigFragment {
+            SupersetRole::Worker => v1alpha2::SupersetConfigFragment {
                 resources: ResourcesFragment {
                     cpu: CpuLimitsFragment {
                         min: Some(Quantity("1000m".to_owned())),
@@ -546,7 +559,7 @@ impl v1alpha1::SupersetConfig {
                         limit: Some(Quantity("4Gi".to_owned())),
                         runtime_limits: NoRuntimeLimitsFragment {},
                     },
-                    storage: v1alpha1::SupersetStorageConfigFragment {},
+                    storage: v1alpha2::SupersetStorageConfigFragment {},
                 },
                 logging: product_logging::spec::default_logging(),
                 // Only the web server (node) is known to request the role mapping from OPA, so
@@ -557,7 +570,7 @@ impl v1alpha1::SupersetConfig {
                 row_limit: None,
                 webserver_timeout: None,
             },
-            SupersetRole::Beat => v1alpha1::SupersetConfigFragment {
+            SupersetRole::Beat => v1alpha2::SupersetConfigFragment {
                 resources: ResourcesFragment {
                     cpu: CpuLimitsFragment {
                         min: Some(Quantity("100m".to_owned())),
@@ -567,7 +580,7 @@ impl v1alpha1::SupersetConfig {
                         limit: Some(Quantity("1Gi".to_owned())),
                         runtime_limits: NoRuntimeLimitsFragment {},
                     },
-                    storage: v1alpha1::SupersetStorageConfigFragment {},
+                    storage: v1alpha2::SupersetStorageConfigFragment {},
                 },
                 logging: product_logging::spec::default_logging(),
                 // Only the web server (node) is known to request the role mapping from OPA, so
@@ -582,7 +595,7 @@ impl v1alpha1::SupersetConfig {
     }
 }
 
-impl HasStatusCondition for v1alpha1::SupersetCluster {
+impl HasStatusCondition for v1alpha2::SupersetCluster {
     fn conditions(&self) -> Vec<ClusterCondition> {
         match &self.status {
             Some(status) => status.conditions.clone(),
@@ -591,7 +604,7 @@ impl HasStatusCondition for v1alpha1::SupersetCluster {
     }
 }
 
-impl v1alpha1::SupersetCluster {
+impl v1alpha2::SupersetCluster {
     pub fn shared_secret_key_secret_name(&self) -> String {
         format!("{}-secret-key", self.name_any())
     }
@@ -611,7 +624,7 @@ impl v1alpha1::SupersetCluster {
         }
     }
 
-    pub fn get_opa_config(&self) -> Option<&v1alpha1::SupersetOpaRoleMappingConfig> {
+    pub fn get_opa_config(&self) -> Option<&v1alpha2::SupersetOpaRoleMappingConfig> {
         self.spec
             .cluster_config
             .authorization
@@ -630,15 +643,15 @@ mod tests {
     use super::{
         BEAT_ROLE_NAME, ClusterName, DEFAULT_LISTENER_CLASS, INTERNAL_SECRET_SECRET_KEY,
         MAPBOX_API_KEY_ENV, MAPBOX_API_KEY_SECRET_KEY, NODE_ROLE_NAME, SECRET_KEY_ENV,
-        SUPERSET_CONTAINER_NAME, VECTOR_CONTAINER_NAME, WORKER_ROLE_NAME, v1alpha1,
+        SUPERSET_CONTAINER_NAME, VECTOR_CONTAINER_NAME, WORKER_ROLE_NAME, v1alpha1, v1alpha2,
     };
     use crate::crd::node_role_group_listener_name;
 
     /// The typed container names returned by `name` must agree with the strum `Display` of
-    /// `v1alpha1::Container`, which the logging configuration still uses as the per-container key.
+    /// `v1alpha2::Container`, which the logging configuration still uses as the per-container key.
     #[test]
     fn container_names_match_display() {
-        for container in v1alpha1::Container::iter() {
+        for container in v1alpha2::Container::iter() {
             assert_eq!(container.name().to_string(), container.to_string());
         }
     }
@@ -680,9 +693,10 @@ mod tests {
         );
     }
 
-    impl RoundtripTestData for v1alpha1::SupersetClusterSpec {
-        fn roundtrip_test_data() -> Vec<Self> {
-            stackable_operator::utils::yaml_from_str_singleton_map(indoc::indoc! {r#"
+    /// Roundtrip test data in the v1alpha2 layout. Versions with a different layout adapt it
+    /// before deserializing.
+    fn shared_roundtrip_test_data() -> Vec<serde_json::Value> {
+        stackable_operator::utils::yaml_from_str_singleton_map(indoc::indoc! {r#"
               - image:
                   productVersion: 1.2.3
                   pullPolicy: IfNotPresent
@@ -690,7 +704,7 @@ mod tests {
                   reconciliationPaused: false
                   stopped: true
                 clusterConfig:
-                  credentialsSecret: superset-admin-credentials
+                  credentialsSecretName: superset-admin-credentials
                   metadataDatabase:
                     postgresql:
                       host: superset-postgresql
@@ -702,6 +716,7 @@ mod tests {
                     roleMappingFromOpa:
                       configMapName: opa
                       package: superset
+                  mapboxSecretName: superset-mapbox-api-key
                   vectorAggregatorConfigMapName: vector-aggregator-discovery
                 nodes:
                   envOverrides:
@@ -734,7 +749,50 @@ mod tests {
                         COMMON_VAR: group-value
                         GROUP_VAR: group-value
         "#})
-            .expect("Failed to parse SupersetClusterSpec YAML")
+        .expect("Failed to parse SupersetClusterSpec YAML")
+    }
+
+    impl RoundtripTestData for v1alpha1::SupersetClusterSpec {
+        fn roundtrip_test_data() -> Vec<Self> {
+            shared_roundtrip_test_data()
+                .into_iter()
+                .map(|mut spec| {
+                    // In v1alpha1 the clusterOperation is part of the clusterConfig
+                    let cluster_operation = spec
+                        .as_object_mut()
+                        .expect("SupersetClusterSpec must be an object")
+                        .remove("clusterOperation");
+                    if let Some(cluster_operation) = cluster_operation {
+                        spec["clusterConfig"]["clusterOperation"] = cluster_operation;
+                    }
+                    // In v1alpha1 these clusterConfig fields have no `Name` suffix
+                    let cluster_config = spec["clusterConfig"]
+                        .as_object_mut()
+                        .expect("clusterConfig must be an object");
+                    for (v1alpha2_key, v1alpha1_key) in [
+                        ("credentialsSecretName", "credentialsSecret"),
+                        ("mapboxSecretName", "mapboxSecret"),
+                    ] {
+                        if let Some(value) = cluster_config.remove(v1alpha2_key) {
+                            cluster_config.insert(v1alpha1_key.to_owned(), value);
+                        }
+                    }
+                    serde_json::from_value(spec)
+                        .expect("Failed to deserialize v1alpha1::SupersetClusterSpec")
+                })
+                .collect()
+        }
+    }
+
+    impl RoundtripTestData for v1alpha2::SupersetClusterSpec {
+        fn roundtrip_test_data() -> Vec<Self> {
+            shared_roundtrip_test_data()
+                .into_iter()
+                .map(|spec| {
+                    serde_json::from_value(spec)
+                        .expect("Failed to deserialize v1alpha2::SupersetClusterSpec")
+                })
+                .collect()
         }
     }
 }

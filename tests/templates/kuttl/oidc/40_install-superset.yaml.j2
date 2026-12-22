@@ -36,7 +36,7 @@ stringData:
   clientId: superset2
   clientSecret: scWzh0D4v0GN8NrN
 ---
-apiVersion: superset.stackable.tech/v1alpha1
+apiVersion: superset.stackable.tech/v1alpha2
 kind: SupersetCluster
 metadata:
   name: superset
@@ -57,7 +57,7 @@ spec:
       - authenticationClass: keycloak2-$NAMESPACE
         oidc:
           clientCredentialsSecret: superset-keycloak2-client
-    credentialsSecret: superset-admin-credentials
+    credentialsSecretName: superset-admin-credentials
     metadataDatabase:
       postgresql:
         host: superset-postgresql

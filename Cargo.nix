@@ -215,6 +215,24 @@ rec {
         };
         resolvedDefaultFeatures = [ "alloc" ];
       };
+      "android_system_properties" = rec {
+        crateName = "android_system_properties";
+        version = "0.1.7";
+        edition = "2018";
+        sha256 = "03sdp7zl3i4v00mrqk6k6h64vahc30iivvrwknwg87qchs5xsk90";
+        license = "MIT OR Apache-2.0";
+        authors = [
+          "Nicolas Silva <nical@fastmail.com>"
+        ];
+        dependencies = [
+          {
+            name = "libc";
+            packageId = "libc";
+            target = { target, features }: ("android" == target."os" or null);
+          }
+        ];
+
+      };
       "annotate-snippets" = rec {
         crateName = "annotate-snippets";
         version = "0.12.18";
@@ -572,9 +590,9 @@ rec {
       };
       "autocfg" = rec {
         crateName = "autocfg";
-        version = "1.5.1";
+        version = "1.5.2";
         edition = "2015";
-        sha256 = "0lqasy5i30flcgih1b50kvsk6z32g09r1q4ql7q81pj6228jy0zj";
+        sha256 = "030dfb4w31ca1b63il65p90ay6flh9dklp2dql7zy47jwxx7cz8h";
         license = "Apache-2.0 OR MIT";
         authors = [
           "Josh Stone <cuviper@gmail.com>"
@@ -583,10 +601,10 @@ rec {
       };
       "aws-lc-rs" = rec {
         crateName = "aws-lc-rs";
-        version = "1.19.0";
+        version = "1.20.0";
         edition = "2021";
-        links = "aws_lc_rs_1_19_0_sys";
-        sha256 = "0lzbsbhak63niy7a1pdaj89af0p7wyricmkcir43q4040iwhd004";
+        links = "aws_lc_rs_1_20_0_sys";
+        sha256 = "1a3vnvhyqz2nhgizx5rwqfp1j5542lbri2l5f7dgdiyx4a3xrfrd";
         libName = "aws_lc_rs";
         license = "ISC AND (Apache-2.0 OR ISC)";
         authors = [
@@ -613,7 +631,7 @@ rec {
           "legacy-des" = [ "aws-lc-sys?/all-bindings" ];
           "non-fips" = [ "aws-lc-sys" ];
           "prebuilt-nasm" = [ "aws-lc-sys?/prebuilt-nasm" ];
-          "ring-io" = [ "dep:untrusted" ];
+          "ring-io" = [ "dep:untrusted" "alloc" ];
           "ring-sig-verify" = [ "dep:untrusted" ];
           "unstable" = [ "aws-lc-sys?/unstable" ];
         };
@@ -621,10 +639,10 @@ rec {
       };
       "aws-lc-sys" = rec {
         crateName = "aws-lc-sys";
-        version = "0.47.0";
+        version = "0.48.0";
         edition = "2021";
-        links = "aws_lc_0_47_0";
-        sha256 = "0lig4i9c4n2f58zqxmczd2fh5i0v31j58cffjs344g3bqcmf7ywb";
+        links = "aws_lc_0_48_0";
+        sha256 = "0qr51r7lcqbbrqjvawyrj3gxa7l9ggb4yrlf0g6hdj7f2dg9bv42";
         build = "builder/main.rs";
         libName = "aws_lc_sys";
         license = "ISC AND (Apache-2.0 OR ISC) AND Apache-2.0 AND MIT AND BSD-3-Clause AND (Apache-2.0 OR ISC OR MIT) AND (Apache-2.0 OR ISC OR MIT-0)";
@@ -644,10 +662,6 @@ rec {
           {
             name = "dunce";
             packageId = "dunce";
-          }
-          {
-            name = "fs_extra";
-            packageId = "fs_extra";
           }
           {
             name = "pkg-config";
@@ -897,9 +911,9 @@ rec {
       };
       "backon" = rec {
         crateName = "backon";
-        version = "1.7.0";
+        version = "1.7.1";
         edition = "2024";
-        sha256 = "0pad56czmlgz91aj2fvkbhi2sgkvg6mdspxjxg7b8hz254rvylda";
+        sha256 = "16yzpkn46y9539p4r36zg82i2g1vsj1iiabzv2wpghpfsllrqx5v";
         license = "Apache-2.0";
         dependencies = [
           {
@@ -1361,54 +1375,6 @@ rec {
         sha256 = "13inlk6l128nw8r0426fhhqjdg88vjcq53y0z9p5pj1lhjai2zwg";
         license = "MIT OR Apache-2.0";
 
-      };
-      "combine" = rec {
-        crateName = "combine";
-        version = "4.6.10";
-        edition = "2018";
-        sha256 = "08nwz1brql5mshb4mmf9jkjdz3wclf0wx58m7nw2bid0lrdw4xa9";
-        license = "MIT";
-        authors = [
-          "Markus Westerlind <marwes91@gmail.com>"
-        ];
-        dependencies = [
-          {
-            name = "bytes";
-            packageId = "bytes";
-            optional = true;
-          }
-          {
-            name = "memchr";
-            packageId = "memchr";
-            usesDefaultFeatures = false;
-          }
-        ];
-        devDependencies = [
-          {
-            name = "bytes";
-            packageId = "bytes";
-          }
-        ];
-        features = {
-          "bytes" = [ "dep:bytes" ];
-          "bytes_05" = [ "dep:bytes_05" ];
-          "default" = [ "std" ];
-          "futures-03" = [ "pin-project" "std" "futures-core-03" "futures-io-03" "pin-project-lite" ];
-          "futures-core-03" = [ "dep:futures-core-03" ];
-          "futures-io-03" = [ "dep:futures-io-03" ];
-          "pin-project" = [ "pin-project-lite" ];
-          "pin-project-lite" = [ "dep:pin-project-lite" ];
-          "regex" = [ "dep:regex" ];
-          "std" = [ "memchr/std" "bytes" "alloc" ];
-          "tokio" = [ "tokio-dep" "tokio-util/io" "futures-core-03" "pin-project-lite" ];
-          "tokio-02" = [ "pin-project" "std" "tokio-02-dep" "futures-core-03" "pin-project-lite" "bytes_05" ];
-          "tokio-02-dep" = [ "dep:tokio-02-dep" ];
-          "tokio-03" = [ "pin-project" "std" "tokio-03-dep" "futures-core-03" "pin-project-lite" ];
-          "tokio-03-dep" = [ "dep:tokio-03-dep" ];
-          "tokio-dep" = [ "dep:tokio-dep" ];
-          "tokio-util" = [ "dep:tokio-util" ];
-        };
-        resolvedDefaultFeatures = [ "alloc" "bytes" "default" "std" ];
       };
       "const-oid" = rec {
         crateName = "const-oid";
@@ -2989,17 +2955,6 @@ rec {
         };
         resolvedDefaultFeatures = [ "alloc" "default" "std" ];
       };
-      "fs_extra" = rec {
-        crateName = "fs_extra";
-        version = "1.3.0";
-        edition = "2018";
-        sha256 = "075i25z70j2mz9r7i9p9r521y8xdj81q7skslyb7zhqnnw33fw22";
-        license = "MIT";
-        authors = [
-          "Denis Kurilenko <webdesus@gmail.com>"
-        ];
-
-      };
       "futures 0.1.31" = rec {
         crateName = "futures";
         version = "0.1.31";
@@ -4007,9 +3962,9 @@ rec {
       };
       "httpdate" = rec {
         crateName = "httpdate";
-        version = "1.0.3";
+        version = "1.0.4";
         edition = "2021";
-        sha256 = "1aa9rd2sac0zhjqh24c9xvir96g188zldkx0hr6dnnlx5904cfyz";
+        sha256 = "1cr5q2af1ih51m38vca2bpvm0snzndaj7gg2vddkis1c9dn5rmv2";
         license = "MIT OR Apache-2.0";
         authors = [
           "Pyfisch <pyfisch@posteo.org>"
@@ -4165,9 +4120,9 @@ rec {
       };
       "hyper-rustls" = rec {
         crateName = "hyper-rustls";
-        version = "0.27.10";
+        version = "0.27.11";
         edition = "2021";
-        sha256 = "0lvz2bxpphyxmkws5ysfnydvsd0q4smbwgy254g92irjf1afda6z";
+        sha256 = "1896b3zq2c897w64zyna811sjn3b7lkfkhfgj36vmvxjrvm381cw";
         libName = "hyper_rustls";
         license = "Apache-2.0 OR ISC OR MIT";
         dependencies = [
@@ -4824,9 +4779,9 @@ rec {
       };
       "indexmap" = rec {
         crateName = "indexmap";
-        version = "2.14.2";
+        version = "2.15.0";
         edition = "2024";
-        sha256 = "0mf86hbjkkcd82cpq683bblbs0zwa8ndla96ci8p1ji6bl7ijknc";
+        sha256 = "0y2bl7pvzwl5wqr79py3l3w7rmj2lsdy8x8sr4h2pcxdqprxkxvr";
         license = "Apache-2.0 OR MIT";
         dependencies = [
           {
@@ -4853,9 +4808,9 @@ rec {
       };
       "indoc" = rec {
         crateName = "indoc";
-        version = "2.0.8";
+        version = "2.0.9";
         edition = "2021";
-        sha256 = "1lc4agds9bqf3lin6kkz2jgmahaqwrkaq1fkij5fpzvcg68jcyx3";
+        sha256 = "0pdh70s8c2y67888lr10qqwlhcv4684v97sr5w7cs33321yj3rvn";
         procMacro = true;
         license = "MIT OR Apache-2.0";
         authors = [
@@ -5292,21 +5247,22 @@ rec {
       };
       "jni" = rec {
         crateName = "jni";
-        version = "0.22.4";
+        version = "0.22.5";
         edition = "2024";
-        sha256 = "161lza8gz071h22pgyqyx4n91ixd691z2dbb1pq2g97k5i49mzay";
+        sha256 = "0d5gbgc308gfpmwp39sgvd7bbmada9jpfyf2f4jjvwk45nnycj22";
         license = "MIT OR Apache-2.0";
         authors = [
           "jni team"
         ];
         dependencies = [
           {
-            name = "cfg-if";
-            packageId = "cfg-if";
+            name = "android_system_properties";
+            packageId = "android_system_properties";
+            target = { target, features }: ("android" == target."os" or null);
           }
           {
-            name = "combine";
-            packageId = "combine";
+            name = "cfg-if";
+            packageId = "cfg-if";
           }
           {
             name = "jni-macros";
@@ -5330,14 +5286,8 @@ rec {
           }
           {
             name = "windows-link";
-            packageId = "windows-link 0.2.1";
+            packageId = "windows-link 0.100.0";
             target = { target, features }: (target."windows" or false);
-          }
-        ];
-        buildDependencies = [
-          {
-            name = "walkdir";
-            packageId = "walkdir";
           }
         ];
         features = {
@@ -5346,9 +5296,9 @@ rec {
       };
       "jni-macros" = rec {
         crateName = "jni-macros";
-        version = "0.22.4";
+        version = "0.22.5";
         edition = "2024";
-        sha256 = "18v02mcn5c7mb2yw6r930xg6ynsn7hwkxv8z2kdhn3qprjn0j0d0";
+        sha256 = "1y9qzca1il0nhf6khg7nylnmk428sliagknjr3ar24rlj775h8k7";
         procMacro = true;
         libName = "jni_macros";
         license = "MIT OR Apache-2.0";
@@ -5367,7 +5317,7 @@ rec {
           }
           {
             name = "syn";
-            packageId = "syn 2.0.119";
+            packageId = "syn 3.0.10";
             features = [ "full" ];
           }
         ];
@@ -5424,9 +5374,9 @@ rec {
       };
       "jobserver" = rec {
         crateName = "jobserver";
-        version = "0.1.35";
+        version = "0.1.36";
         edition = "2021";
-        sha256 = "1crwgbb0wjph42ni4hqryjxlv4vlr0hyk81g76id9fpa56ysq00w";
+        sha256 = "1qhvlsb4gmdapmk9szfp4jqwq3xpa33rw7624nlyx7amgly2pkd1";
         license = "MIT OR Apache-2.0";
         authors = [
           "Alex Crichton <alex@alexcrichton.com>"
@@ -6350,10 +6300,10 @@ rec {
       };
       "libgit2-sys" = rec {
         crateName = "libgit2-sys";
-        version = "0.18.8+1.9.7";
+        version = "0.18.9+1.9.8";
         edition = "2021";
         links = "git2";
-        sha256 = "0l3vm5g59zl7r7aw7zpms922j78imdlyv219zg1rnj6p4n5mcz3z";
+        sha256 = "1csx9qf3g1rqp3d2qnw04zzyp13cddq2bcjr439khdjnj5b5qcd4";
         libName = "libgit2_sys";
         libPath = "lib.rs";
         license = "MIT OR Apache-2.0";
@@ -6642,9 +6592,9 @@ rec {
       };
       "mio" = rec {
         crateName = "mio";
-        version = "1.2.5";
+        version = "1.2.6";
         edition = "2021";
-        sha256 = "0jlwrib8a3yp5h4j9s8z6qyh9k50lp8fjh38rmrsbc027y81lli0";
+        sha256 = "02ywxgxcxzyr1y8xh5j9xygsz77hrgij8bb7q2s1cs2700p2ip1c";
         license = "MIT";
         authors = [
           "Carl Lerche <me@carllerche.com>"
@@ -7576,9 +7526,9 @@ rec {
       };
       "pem" = rec {
         crateName = "pem";
-        version = "4.0.0";
+        version = "4.0.1";
         edition = "2021";
-        sha256 = "087i4xarp8mhlxir1xc23g1p6md0zn5dv3wyx5fmal8j7n5ajm6k";
+        sha256 = "0q1mn3mfg4m0dkxm4wni9iwdkw7pv2gghhbnrprj54l79a8zfqi5";
         license = "MIT";
         authors = [
           "Jonathan Creekmore <jonathan@thecreekmores.org>"
@@ -9288,9 +9238,9 @@ rec {
       };
       "rustls" = rec {
         crateName = "rustls";
-        version = "0.23.48";
+        version = "0.23.49";
         edition = "2021";
-        sha256 = "1y63jmf7rrgd8g0hba4k08f64hr33rsrqh23cw2bpi5s2f7xxj46";
+        sha256 = "07y1psv5wmsissblqkid6vmzhrfyxjiiqclzkjsaawjc8ag5cl2g";
         license = "Apache-2.0 OR ISC OR MIT";
         dependencies = [
           {
@@ -9614,25 +9564,6 @@ rec {
         features = {
           "no-panic" = [ "dep:no-panic" ];
         };
-      };
-      "same-file" = rec {
-        crateName = "same-file";
-        version = "1.0.6";
-        edition = "2018";
-        sha256 = "00h5j1w87dmhnvbv9l8bic3y7xxsnjmssvifw2ayvgx9mb1ivz4k";
-        libName = "same_file";
-        license = "Unlicense/MIT";
-        authors = [
-          "Andrew Gallant <jamslam@gmail.com>"
-        ];
-        dependencies = [
-          {
-            name = "winapi-util";
-            packageId = "winapi-util";
-            target = { target, features }: (target."windows" or false);
-          }
-        ];
-
       };
       "schannel" = rec {
         crateName = "schannel";
@@ -10714,9 +10645,9 @@ rec {
       };
       "socket2" = rec {
         crateName = "socket2";
-        version = "0.6.5";
+        version = "0.6.7";
         edition = "2021";
-        sha256 = "1m7diygswpvlpvrxd6ap169nxgax014jr8220nqlr3bzyb3y5lf3";
+        sha256 = "0yzi6daanzgjs1z9gdjzq0qp01v1x553323qbywxq3zcsfvfr0kc";
         license = "MIT OR Apache-2.0";
         authors = [
           "Alex Crichton <alex@alexcrichton.com>"
@@ -12311,9 +12242,9 @@ rec {
       };
       "tokio" = rec {
         crateName = "tokio";
-        version = "1.54.1";
+        version = "1.54.2";
         edition = "2021";
-        sha256 = "18wn0c3yvy6ld8yis0fw6rqkc4rwnmv5mav4fan6zljqa8jx6bxm";
+        sha256 = "04kksrh2zimyd0177vb379h8v26aqd35y5jiv62mvhl69qyjsw7p";
         license = "MIT";
         authors = [
           "Tokio Contributors <team@tokio.rs>"
@@ -12638,9 +12569,9 @@ rec {
       };
       "toml_edit" = rec {
         crateName = "toml_edit";
-        version = "0.25.21+spec-1.1.0";
+        version = "0.25.22+spec-1.1.0";
         edition = "2024";
-        sha256 = "1946x2mzf8x8f05cfw4i7qzj3ij83qjmrc36xi1z6nyy8smpsjc8";
+        sha256 = "0ycaf19fl7pasjx0bfjpin4bahjg96fmjd9khchy5a9h88bjz7kb";
         license = "MIT OR Apache-2.0";
         dependencies = [
           {
@@ -12695,9 +12626,9 @@ rec {
       };
       "tonic" = rec {
         crateName = "tonic";
-        version = "0.14.10";
+        version = "0.14.11";
         edition = "2024";
-        sha256 = "0wvnbibp25bsdqzsb88y1q5k0xpjnr7w8zds0rirlsdqx7il5yja";
+        sha256 = "0r2hm9g1dpnylgglqjcc7zkwr3iiijr68zfmgh97vs55j7zpmyqx";
         license = "MIT";
         authors = [
           "gRPC authors"
@@ -12849,9 +12780,9 @@ rec {
       };
       "tonic-prost" = rec {
         crateName = "tonic-prost";
-        version = "0.14.10";
+        version = "0.14.11";
         edition = "2024";
-        sha256 = "0yc106kidb22pal5h1p3l8hphjhl8ns847lpgph3z6mdbdk3a5k6";
+        sha256 = "1g0xn8jcqz41sd89wd6ahmby2gy1dm06hm49d0b42v4wqq2ir6wb";
         libName = "tonic_prost";
         license = "MIT";
         authors = [
@@ -12876,9 +12807,9 @@ rec {
       };
       "tonic-types" = rec {
         crateName = "tonic-types";
-        version = "0.14.10";
+        version = "0.14.11";
         edition = "2024";
-        sha256 = "0ghjyya38siw5vahpszdz7glfj79gh6dpi2yh1djai4bdrrk2ml9";
+        sha256 = "1dkhyxh3az1wcc457na7d48dy3xcn4l3dwafx0bhjwalpwzvws2z";
         libName = "tonic_types";
         license = "MIT";
         authors = [
@@ -13280,9 +13211,9 @@ rec {
       };
       "tracing" = rec {
         crateName = "tracing";
-        version = "0.1.44";
+        version = "0.1.45";
         edition = "2018";
-        sha256 = "006ilqkg1lmfdh3xhg3z762izfwmxcvz0w7m4qx2qajbz9i1drv3";
+        sha256 = "0xqysxc81vwqnfxmvj0bvdhn8qcbnjyfzvv78hnspc9j731w8qcj";
         license = "MIT";
         authors = [
           "Eliza Weisman <eliza@buoyant.io>"
@@ -13328,9 +13259,9 @@ rec {
       };
       "tracing-appender" = rec {
         crateName = "tracing-appender";
-        version = "0.2.5";
+        version = "0.2.6";
         edition = "2018";
-        sha256 = "0g4a6q5s3wafid5lqw1ljzvh1nhk3a4zmb627fxv96dr7qcqc1h5";
+        sha256 = "0m556xvm70hysr9zb3vjcbssmp56z8z6fxxhcsy0rdxbfl3zxqsn";
         libName = "tracing_appender";
         license = "MIT";
         authors = [
@@ -13369,9 +13300,9 @@ rec {
       };
       "tracing-attributes" = rec {
         crateName = "tracing-attributes";
-        version = "0.1.31";
+        version = "0.1.32";
         edition = "2018";
-        sha256 = "1np8d77shfvz0n7camx2bsf1qw0zg331lra0hxb4cdwnxjjwz43l";
+        sha256 = "0r7gkx80bwbc55hmmwxcz4wgj3s9ml22pbl4fp3rl563ngniigx1";
         procMacro = true;
         libName = "tracing_attributes";
         license = "MIT";
@@ -13391,7 +13322,7 @@ rec {
           }
           {
             name = "syn";
-            packageId = "syn 2.0.119";
+            packageId = "syn 3.0.10";
             usesDefaultFeatures = false;
             features = [ "full" "parsing" "printing" "visit-mut" "clone-impls" "extra-traits" "proc-macro" ];
           }
@@ -13401,20 +13332,15 @@ rec {
       };
       "tracing-core" = rec {
         crateName = "tracing-core";
-        version = "0.1.36";
+        version = "0.1.37";
         edition = "2018";
-        sha256 = "16mpbz6p8vd6j7sf925k9k8wzvm9vdfsjbynbmaxxyq6v7wwm5yv";
+        sha256 = "0prisppgkkpsrby6rdzb4llgzb64yvllamxknpnd09198jnnikim";
         libName = "tracing_core";
         license = "MIT";
         authors = [
           "Tokio Contributors <team@tokio.rs>"
         ];
         dependencies = [
-          {
-            name = "once_cell";
-            packageId = "once_cell";
-            optional = true;
-          }
           {
             name = "valuable";
             packageId = "valuable";
@@ -13425,11 +13351,9 @@ rec {
         ];
         features = {
           "default" = [ "std" "valuable?/std" ];
-          "once_cell" = [ "dep:once_cell" ];
-          "std" = [ "once_cell" ];
           "valuable" = [ "dep:valuable" ];
         };
-        resolvedDefaultFeatures = [ "default" "once_cell" "std" ];
+        resolvedDefaultFeatures = [ "default" "std" ];
       };
       "tracing-log" = rec {
         crateName = "tracing-log";
@@ -13546,9 +13470,9 @@ rec {
       };
       "tracing-serde" = rec {
         crateName = "tracing-serde";
-        version = "0.2.0";
+        version = "0.2.1";
         edition = "2018";
-        sha256 = "1wbgzi364vzfswfkvy48a3p0z5xmv98sx342r57sil70ggmiljvh";
+        sha256 = "1flbfsgczfjjahjpggydvi33bh1m0i3f5k8r3psbyxiyk4xsrqww";
         libName = "tracing_serde";
         license = "MIT";
         authors = [
@@ -13572,9 +13496,9 @@ rec {
       };
       "tracing-subscriber" = rec {
         crateName = "tracing-subscriber";
-        version = "0.3.23";
+        version = "0.3.24";
         edition = "2018";
-        sha256 = "06fkr0qhggvrs861d7f74pn3i3a10h5jsp4n70jj9ys5b675fzyb";
+        sha256 = "04y2g18l15vvrfjcr6rahrcdx5nbh3npr46hl01yyrzwydpav64y";
         libName = "tracing_subscriber";
         license = "MIT";
         authors = [
@@ -13996,28 +13920,6 @@ rec {
         license = "MIT/Apache-2.0";
         authors = [
           "Sergio Benitez <sb@sergio.bz>"
-        ];
-
-      };
-      "walkdir" = rec {
-        crateName = "walkdir";
-        version = "2.5.1";
-        edition = "2018";
-        sha256 = "00sl8ykyfwcpr9xwdjh1nawdkjhz0238a398h94n1i2jfidjjbml";
-        license = "Unlicense/MIT";
-        authors = [
-          "Andrew Gallant <jamslam@gmail.com>"
-        ];
-        dependencies = [
-          {
-            name = "same-file";
-            packageId = "same-file";
-          }
-          {
-            name = "winapi-util";
-            packageId = "winapi-util";
-            target = { target, features }: (target."windows" or false);
-          }
         ];
 
       };
@@ -14777,24 +14679,13 @@ rec {
         ];
 
       };
-      "winapi-util" = rec {
-        crateName = "winapi-util";
-        version = "0.1.11";
-        edition = "2021";
-        sha256 = "08hdl7mkll7pz8whg869h58c1r9y7in0w0pk8fm24qc77k0b39y2";
-        libName = "winapi_util";
-        license = "Unlicense OR MIT";
-        authors = [
-          "Andrew Gallant <jamslam@gmail.com>"
-        ];
-        dependencies = [
-          {
-            name = "windows-sys";
-            packageId = "windows-sys 0.61.2";
-            target = { target, features }: (target."windows" or false);
-            features = [ "Win32_Foundation" "Win32_Storage_FileSystem" "Win32_System_Console" "Win32_System_SystemInformation" ];
-          }
-        ];
+      "windows-link 0.100.0" = rec {
+        crateName = "windows-link";
+        version = "0.100.0";
+        edition = "2024";
+        sha256 = "05blgwy6jw9q0nqqb6sygphkpaqb03yc6l2c2jq5i277gxydwfcv";
+        libName = "windows_link";
+        license = "MIT OR Apache-2.0";
 
       };
       "windows-link 0.101.0" = rec {
@@ -15588,7 +15479,7 @@ rec {
           "Win32_Web" = [ "Win32" ];
           "Win32_Web_InternetExplorer" = [ "Win32_Web" ];
         };
-        resolvedDefaultFeatures = [ "Wdk" "Wdk_Foundation" "Wdk_Storage" "Wdk_Storage_FileSystem" "Wdk_System" "Wdk_System_IO" "Win32" "Win32_Foundation" "Win32_Networking" "Win32_Networking_WinSock" "Win32_Security" "Win32_Security_Cryptography" "Win32_Storage" "Win32_Storage_FileSystem" "Win32_System" "Win32_System_Console" "Win32_System_Diagnostics" "Win32_System_Diagnostics_Debug" "Win32_System_IO" "Win32_System_Memory" "Win32_System_Pipes" "Win32_System_SystemInformation" "Win32_System_SystemServices" "Win32_System_Threading" "Win32_System_WindowsProgramming" "default" ];
+        resolvedDefaultFeatures = [ "Wdk" "Wdk_Foundation" "Wdk_Storage" "Wdk_Storage_FileSystem" "Wdk_System" "Wdk_System_IO" "Win32" "Win32_Foundation" "Win32_Networking" "Win32_Networking_WinSock" "Win32_Security" "Win32_Security_Cryptography" "Win32_Storage" "Win32_Storage_FileSystem" "Win32_System" "Win32_System_Console" "Win32_System_Diagnostics" "Win32_System_Diagnostics_Debug" "Win32_System_IO" "Win32_System_Memory" "Win32_System_Pipes" "Win32_System_SystemServices" "Win32_System_Threading" "Win32_System_WindowsProgramming" "default" ];
       };
       "windows-targets" = rec {
         crateName = "windows-targets";
@@ -15831,9 +15722,9 @@ rec {
       };
       "x509-cert" = rec {
         crateName = "x509-cert";
-        version = "0.3.1";
+        version = "0.3.2";
         edition = "2024";
-        sha256 = "05w416dffr7wv2006x2wp1dxf1biqasnjp9z0ry5r552hpb8mxg9";
+        sha256 = "0kbhj85wgi74i1hykq429b16p4sa3pzyprxsyj2sh09w4sdlaxgl";
         libName = "x509_cert";
         license = "Apache-2.0 OR MIT";
         authors = [
@@ -16299,9 +16190,9 @@ rec {
       };
       "zlib-rs" = rec {
         crateName = "zlib-rs";
-        version = "0.6.9";
+        version = "0.6.10";
         edition = "2021";
-        sha256 = "1b2885zgfabfsn9i8xs9fh9j3l18w85h6wfk6kfxjxnpjn4r2xma";
+        sha256 = "057b5xl7fa58jc5h957ga8wbc85llykz9j52avprw09nfjzx0kky";
         libName = "zlib_rs";
         license = "Zlib";
         features = {

@@ -28,7 +28,7 @@ The AuthenticationClass is then referenced in the SupersetCluster resource as fo
 
 [source,yaml]
 ----
-apiVersion: superset.stackable.tech/v1alpha1
+apiVersion: superset.stackable.tech/v1alpha2
 kind: SupersetCluster
 metadata:
   name: superset-with-ldap-server
@@ -58,7 +58,7 @@ IMPORTANT: Superset deployments on the Stackable Data Platform only support {key
 
 [source,yaml]
 ----
-apiVersion: superset.stackable.tech/v1alpha1
+apiVersion: superset.stackable.tech/v1alpha2
 kind: SupersetCluster
 metadata:
   name: superset-with-oidc
@@ -169,7 +169,7 @@ The following snippet shows how to use the OPA security manager in a Superset st
 
 [source,yaml]
 ----
-apiVersion: superset.stackable.tech/v1alpha1
+apiVersion: superset.stackable.tech/v1alpha2
 kind: SupersetCluster
 metadata:
   name: superset-with-opa-role-mapping
@@ -202,7 +202,7 @@ All the users logging in via LDAP get assigned to the same role which you can co
 
 [source,yaml]
 ----
-apiVersion: superset.stackable.tech/v1alpha1
+apiVersion: superset.stackable.tech/v1alpha2
 kind: SupersetCluster
 metadata:
   name: superset-with-ldap-server
@@ -223,7 +223,7 @@ All the users logging in via OpenID Connect get assigned to the same role which 
 
 [source,yaml]
 ----
-apiVersion: superset.stackable.tech/v1alpha1
+apiVersion: superset.stackable.tech/v1alpha2
 kind: SupersetCluster
 metadata:
   name: superset-with-oidc

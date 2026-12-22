@@ -5,7 +5,7 @@
 :crs: https://kubernetes.io/docs/concepts/extend-kubernetes/api-extension/custom-resources/
 :github: https://github.com/stackabletech/superset-operator/
 :crd: {crd-ref}{crd-ref-release}&operator=superset-operator
-:crd-supersetcluster: {crd-ref}/superset.stackable.tech/v1alpha1/supersetcluster{crd-ref-release}
+:crd-supersetcluster: {crd-ref}/superset.stackable.tech/v1alpha2/supersetcluster{crd-ref-release}
 :feature-tracker: https://features.stackable.tech/unified
 
 [.link-bar]

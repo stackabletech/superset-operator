@@ -38,7 +38,7 @@ pub async fn create_webhook_server(
             DruidConnection::try_convert as fn(_) -> _,
         ),
         (
-            SupersetCluster::merged_crd(SupersetClusterVersion::V1Alpha1).context(MergeCrdSnafu)?,
+            SupersetCluster::merged_crd(SupersetClusterVersion::V1Alpha2).context(MergeCrdSnafu)?,
             SupersetCluster::try_convert as fn(_) -> _,
         ),
     ];
