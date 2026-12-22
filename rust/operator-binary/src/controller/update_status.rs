@@ -56,8 +56,7 @@ pub async fn update_status_after_error(
     .await;
     let stateful_set_cond_builder = StatefulSetConditionBuilder::from_stateful_sets(stateful_sets);
 
-    // Without the Celery roles there are no Deployments, so nothing is known about them if they
-    // could not be listed.
+    // Without the Celery roles there are no Deployments.
     let deployments = cluster_status::list_deployed_workloads::<Deployment>(
         client,
         &PRODUCT_NAME,
@@ -65,9 +64,8 @@ pub async fn update_status_after_error(
         &CONTROLLER_NAME,
         superset,
     )
-    .await
-    .unwrap_or_default();
-    let deployment_cond_builder = build_deployment_condition_builder(deployments);
+    .await;
+    let deployment_cond_builder = DeploymentConditionBuilder::from_deployments(deployments);
 
     cluster_status::update_status_after_error(
         client,
@@ -116,7 +114,8 @@ fn build_status(
     // The Node role runs in StatefulSets.
     let stateful_set_cond_builder =
         StatefulSetConditionBuilder::from_stateful_sets(Some(stateful_sets));
-    let deployment_cond_builder = build_deployment_condition_builder(deployments);
+    // Without the Celery roles there are no Deployments.
+    let deployment_cond_builder = DeploymentConditionBuilder::from_deployments(Some(deployments));
 
     let cluster_operation_cond_builder =
         ClusterOperationsConditionBuilder::new(&superset.spec.cluster_config.cluster_operation);
@@ -149,15 +148,6 @@ fn build_status(
         observed_generation: superset.metadata.generation,
         reconciled_by_operator_version,
     }
-}
-
-fn build_deployment_condition_builder(deployments: Vec<Deployment>) -> DeploymentConditionBuilder {
-    let mut deployment_cond_builder = DeploymentConditionBuilder::default();
-    for deployment in deployments {
-        deployment_cond_builder.add(deployment);
-    }
-
-    deployment_cond_builder
 }
 
 #[cfg(test)]
