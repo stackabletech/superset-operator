@@ -11,9 +11,18 @@ spec:
           defaultMode: 420
           name: simple-superset-node-default
         name: config
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
       containers:
       - name: superset
         image: oci.stackable.tech/sdp/superset:6.1.0-stackable0.0.0-dev
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
         command: [
           "/bin/bash",
           "-c",
