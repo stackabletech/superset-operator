@@ -53,7 +53,7 @@ use crate::{
     SUPERSET_OPERATOR_NAME,
     controller::{
         apply::{Applier, ensure_secrets},
-        update_status::update_status,
+        update_status::{update_status, update_status_after_error},
     },
     crd::{
         APP_NAME, SupersetRole,
@@ -424,40 +424,55 @@ pub async fn reconcile_superset(
         return Ok(Action::await_change());
     }
 
-    let superset = superset
-        .0
-        .as_ref()
-        .map_err(error_boundary::InvalidObject::clone)
-        .context(InvalidSupersetClusterSnafu)?;
-
     let client = &ctx.client;
 
-    let dereferenced = dereference::dereference(client, superset)
+    // The steps which can fail are run in a block, so that `?` leaves only the block and the
+    // status is still updated afterwards.
+    let result: Result<(&SupersetCluster, KubernetesResources<Applied>)> = async {
+        let superset = superset
+            .0
+            .as_ref()
+            .map_err(error_boundary::InvalidObject::clone)
+            .context(InvalidSupersetClusterSnafu)?;
+
+        let dereferenced = dereference::dereference(client, superset)
+            .await
+            .context(DereferenceSnafu)?;
+
+        let validated = validate::validate_cluster(
+            superset,
+            dereferenced,
+            &ctx.operator_environment.image_repository,
+        )
+        .context(ValidateSnafu)?;
+
+        let resources = build::build(&validated).context(BuildResourcesSnafu)?;
+
+        ensure_secrets(client, &validated)
+            .await
+            .context(EnsureSecretsSnafu)?;
+
+        let applied = Applier::new(
+            client,
+            &validated,
+            ClusterResourceApplyStrategy::from(&superset.spec.cluster_config.cluster_operation),
+            &superset.spec.object_overrides,
+        )
+        .apply(resources)
         .await
-        .context(DereferenceSnafu)?;
+        .context(ApplyResourcesSnafu)?;
 
-    let validated = validate::validate_cluster(
-        superset,
-        dereferenced,
-        &ctx.operator_environment.image_repository,
-    )
-    .context(ValidateSnafu)?;
+        Ok((superset, applied))
+    }
+    .await;
 
-    let resources = build::build(&validated).context(BuildResourcesSnafu)?;
-
-    ensure_secrets(client, &validated)
-        .await
-        .context(EnsureSecretsSnafu)?;
-
-    let applied = Applier::new(
-        client,
-        &validated,
-        ClusterResourceApplyStrategy::from(&superset.spec.cluster_config.cluster_operation),
-        &superset.spec.object_overrides,
-    )
-    .apply(resources)
-    .await
-    .context(ApplyResourcesSnafu)?;
+    let (superset, applied) = match result {
+        Ok((superset, applied)) => (superset, applied),
+        Err(error) => {
+            update_status_after_error(client, &superset).await;
+            return Err(error);
+        }
+    };
 
     update_status(client, superset, &applied)
         .await
